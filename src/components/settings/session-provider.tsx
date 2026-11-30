@@ -32,8 +32,6 @@ export function SettingsSessionProvider({ children, appUrl, initialUser }: Setti
   const [accounts, setAccounts] = useState<AccountSummary[]>([]);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [switchingAccount, setSwitchingAccount] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
-  useReportLoading('sign-out', signingOut);
   const [userOverrideState, setUserOverrideState] = useState<{ userId?: string; patch: Partial<SettingsUser> }>({ patch: {} });
 
   const [sessionLoadedOnce, setSessionLoadedOnce] = useState(false);
@@ -97,15 +95,8 @@ export function SettingsSessionProvider({ children, appUrl, initialUser }: Setti
     await switchToSession(pending.previousSessionToken);
   }
 
-  async function handleSignOut() {
-    setSigningOut(true);
-    try {
-      await authClient.signOut();
-      window.location.replace(buildSignInUrl(config.authUrl, window.location.href));
-    } catch (err) {
-      setSigningOut(false);
-      reportError(err, 'sign-out');
-    }
+  function handleSignOut() {
+    window.location.replace(config.signOutUrl);
   }
 
   async function switchToSession(sessionToken: string) {
