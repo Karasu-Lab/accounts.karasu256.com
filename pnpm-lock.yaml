@@ -202,8 +202,8 @@ importers:
         specifier: 0.1.0-4644ed3
         version: 0.1.0-4644ed3
       '@karasu-lab/ui':
-        specifier: 0.1.0-cff91d7
-        version: 0.1.0-cff91d7(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)
+        specifier: 0.1.0-8ae202e
+        version: 0.1.0-8ae202e(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)
       '@karasu-lab/utils':
         specifier: 0.1.0-de578b8
         version: 0.1.0-de578b8(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.4(zod@4.6.7))(jose@6.2.14)(kysely@0.29.7)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@karasu-lab/api-permissions@0.1.0-70bd6e4)(@opentelemetry/api@1.10.0)(better-call@1.4.4(zod@4.6.7))(nanostores@1.5.5)(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.1(@opentelemetry/api@1.10.0)(@types/node@26.6.6)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@7.3.7(@types/node@26.6.6)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.46.0)(yaml@2.9.1)))
@@ -1357,8 +1357,8 @@ packages:
   '@karasu-lab/types@0.1.0-4644ed3':
     resolution: {integrity: sha512-44MhHrITreyG3jwYdx/uBxCLmLmuHobjF4OZVaOC/csLqckFIJBZf5faCZ5kW2oIzWMJzvkRXDFVeVSuqqSqrA==, tarball: https://npm.pkg.github.com/download/@karasu-lab/types/0.1.0-4644ed3/c0699ad50a590f74475dc1cdbd2780f3f3b59973}
 
-  '@karasu-lab/ui@0.1.0-cff91d7':
-    resolution: {integrity: sha512-8HW2OeLgBMSrs4kusoLHHInQ5y5VMbsPdVz7tbC0vYE1iPWVVxmzfSgtwgOXFdgaNIaDaNlhxkmi4uhy37HVUQ==, tarball: https://npm.pkg.github.com/download/@karasu-lab/ui/0.1.0-cff91d7/ce09bf3055d399ee4769cbd61178a2d8770cd964}
+  '@karasu-lab/ui@0.1.0-8ae202e':
+    resolution: {integrity: sha512-bptpjA78afgIT5CCx8d1HCu1BfLvyT6NzX9K1SZMfPARJDmMIeHiNNDGmX8R62n0b9IkGHm0iYPabALIV5ogOA==, tarball: https://npm.pkg.github.com/download/@karasu-lab/ui/0.1.0-8ae202e/e0c8daa5371e8ef8c47278174a52f7fc253f79bd}
     peerDependencies:
       next: ^15.3.9
       react: ^19.0.0
@@ -5923,7 +5923,7 @@ snapshots:
     dependencies:
       zod: 4.6.7
 
-  '@karasu-lab/ui@0.1.0-cff91d7(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)':
+  '@karasu-lab/ui@0.1.0-8ae202e(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       class-variance-authority: 0.7.1
@@ -7008,8 +7008,8 @@ snapshots:
     dependencies:
       humanize-ms: 1.2.1
 
-  ajv-formats@2.1.1:
-    dependencies:
+  ajv-formats@2.1.1(ajv@8.20.0):
+    optionalDependencies:
       ajv: 8.20.0
 
   ajv@8.20.0:
@@ -7238,7 +7238,7 @@ snapshots:
   conf@10.2.0:
     dependencies:
       ajv: 8.20.0
-      ajv-formats: 2.1.1
+      ajv-formats: 2.1.1(ajv@8.20.0)
       atomically: 1.7.0
       debounce-fn: 4.0.0
       dot-prop: 6.0.1
