@@ -1,15 +1,15 @@
 import type { SignedAuthRequest, SignedAuthRequestOptions } from '@karasu-lab/types/server';
-import { MissingEnvError, signRequest, vercelProtectionBypassHeaders } from '@karasu-lab/utils/server';
+import { signRequest } from '@karasu-lab/utils/server';
+import { getServerConfig } from '@/config/server';
 
 export type { SignedAuthRequest, SignedAuthRequestOptions };
 
 export function authUrl(path: string): string {
-  return `${process.env.AUTH_API_URL ?? ''}${path}`;
+  return `${getServerConfig().auth.apiUrl}${path}`;
 }
 
 export function buildSignedAuthRequest(path: string, options: SignedAuthRequestOptions = {}): SignedAuthRequest {
-  const secret = process.env.INTERNAL_API_SECRET;
-  if (!secret) throw new MissingEnvError('INTERNAL_API_SECRET');
+  const secret = getServerConfig().internal.apiSecret;
 
   const method = options.method ?? 'GET';
   const url = authUrl(path);
@@ -22,7 +22,6 @@ export function buildSignedAuthRequest(path: string, options: SignedAuthRequestO
       ...(options.body !== undefined ? { 'content-type': 'application/json' } : {}),
       ...(options.cookie ? { cookie: options.cookie } : {}),
       ...(options.origin ? { origin: options.origin } : {}),
-      ...vercelProtectionBypassHeaders(process.env.VERCEL_PROTECTION_BYPASS_SECRET),
       ...signRequest({ secret, method, url, body: options.body, timestamp: options.timestamp }),
     },
   };

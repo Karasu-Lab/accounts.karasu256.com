@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from '@karasu-lab/ui';
-import { useRuntimeClientConfig } from '@/lib/client-config';
+import { useClientConfig } from '@/lib/client-config';
 
 export function EmailVerificationBanner() {
   const t = useTranslations('emailVerification');
-  const config = useRuntimeClientConfig();
+  const config = useClientConfig();
   const [sending, setSending] = useState(false);
 
   async function handleSend() {

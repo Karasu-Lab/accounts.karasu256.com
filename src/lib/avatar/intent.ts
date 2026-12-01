@@ -1,14 +1,13 @@
 import { createPrivateKey, createPublicKey, sign, verify, type KeyObject } from 'node:crypto';
 import { signedUploadIntentSchema, type SignedUploadIntent } from '@karasu-lab/types/server';
-import { MissingEnvError } from '@karasu-lab/utils/server';
+import { getServerConfig } from '@/config/server';
 
 export type UploadIntent = SignedUploadIntent;
 
 const INTENT_TTL_SECONDS = 600;
 
 function privateKey(): KeyObject {
-  const keyMaterial = process.env.APP_PRIVATE_KEY;
-  if (!keyMaterial) throw new MissingEnvError('APP_PRIVATE_KEY');
+  const keyMaterial = getServerConfig().appKey.privateKey;
   return createPrivateKey({ key: Buffer.from(keyMaterial, 'base64'), format: 'der', type: 'pkcs8' });
 }
 

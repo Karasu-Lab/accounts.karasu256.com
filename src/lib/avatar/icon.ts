@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { CompleteIconUploadResult, IconFileValidationError, PreparedIconUpload } from '@karasu-lab/types/shared';
 import { deleteUploadedImage } from '@karasu-lab/utils/server';
+import { getServerConfig } from '@/config/server';
 import { fetchAvatarUploadUrl, fetchSetFirebasePhoto, fetchSetUserImage, fetchVerifyUpload } from '@/lib/api/internal';
 import { getProviderProfile } from '@/lib/auth/provider-profile';
 import { signUploadIntent, verifyUploadIntent } from './intent';
@@ -58,7 +59,7 @@ export async function setIconFromProvider(userId: string, providerId: string, co
 
   const photo = await fetchSetFirebasePhoto(userId, profile.avatarUrl);
   if (photo.linked) {
-    await cleanupPreviousIcon(photo.previousPhotoURL ?? undefined, profile.avatarUrl, process.env.CDN_URL, cookieHeader);
+    await cleanupPreviousIcon(photo.previousPhotoURL ?? undefined, profile.avatarUrl, getServerConfig().cdn.url, cookieHeader);
   }
   return profile.avatarUrl;
 }
@@ -66,7 +67,7 @@ export async function setIconFromProvider(userId: string, providerId: string, co
 export async function deleteIcon(userId: string, cookieHeader: string | null): Promise<void> {
   const photo = await fetchSetFirebasePhoto(userId, null);
   if (photo.linked) {
-    await cleanupPreviousIcon(photo.previousPhotoURL ?? undefined, null, process.env.CDN_URL, cookieHeader);
+    await cleanupPreviousIcon(photo.previousPhotoURL ?? undefined, null, getServerConfig().cdn.url, cookieHeader);
   }
 }
 

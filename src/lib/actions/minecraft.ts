@@ -1,5 +1,7 @@
 'use server';
 
+import { getServerConfig } from '@/config/server';
+
 export async function loadMinecraftServerAddress(): Promise<string | null> {
-  return process.env.MC_AUTH_ADDRESS || null;
+  return getServerConfig().minecraft.authAddress ?? null;
 }

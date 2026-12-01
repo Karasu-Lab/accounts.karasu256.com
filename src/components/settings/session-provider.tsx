@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAuthClient } from '@/lib/auth/client';
 import { useUser } from '@/lib/auth/use-user';
-import { buildSignInUrl } from '@/lib/auth/client-config';
+import { buildSignInUrl } from '@/config/client';
 import { takePendingAddAccount } from '@/lib/add-account';
 import { listAccounts, switchAccount, removeAccount, type AccountSummary } from '@/lib/api/accounts';
 import { SwitchingAccountOverlay } from '@karasu-lab/ui';

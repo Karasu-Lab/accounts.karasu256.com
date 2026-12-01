@@ -45,6 +45,16 @@ vi.mock('next/navigation', () => ({
   useRouter: () => routerStub,
 }));
 
+vi.mock('@/lib/client-config', () => ({
+  useClientConfig: () => ({
+    authApiUrl: 'https://api-auth.karasu256.com',
+    authUrl: 'https://auth.karasu256.com',
+    signOutUrl: 'https://auth.karasu256.com/sign-out',
+    rootAppUrl: 'https://karasu256.com',
+    cdnUrl: 'https://cdn.karasu256.com',
+  }),
+}));
+
 vi.mock('@/lib/auth/client', () => ({
   AuthClientProvider: ({ children }: { children: unknown }) => children,
   useAuthClient: () => ({

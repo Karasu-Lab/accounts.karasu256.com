@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getServerConfig } from '@/lib/config';
+import { getServerConfig } from '@/config/server';
 
 /**
  * better-auth only uses `trustedOrigins` for its own cookie/CSRF origin
@@ -7,9 +7,8 @@ import { getServerConfig } from '@/lib/config';
  * cross-origin calls from karasu256.com and qr.karasu256.com (e.g. the
  * Firebase session bridge, `/oauth2/*` client management, and each app's
  * `authClient.useSession()` call for shared login state) are blocked by the
- * browser without this. Reuses the same `trustedOrigins` list read from
- * `config/*.yml` (see `lib/config/index.ts`) so the two allowlists can't
- * drift apart.
+ * browser without this. Reads its allowlist from `getServerConfig().trustedOrigins`
+ * (see `config/server`) so the two allowlists can't drift apart.
  */
 function corsHeaders(origin: string | null): HeadersInit {
   if (!origin || !getServerConfig().trustedOrigins.includes(origin)) return {};

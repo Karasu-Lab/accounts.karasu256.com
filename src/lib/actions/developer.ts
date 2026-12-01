@@ -3,13 +3,14 @@
 import { createHash } from 'node:crypto';
 import { cookies } from 'next/headers';
 import type { OAuthClientInfoResponse } from '@karasu-lab/types/shared';
+import { getServerConfig } from '@/config/server';
 import { listOauthScopes } from '@/lib/api/api-client';
 import { AuthApiError } from '@/lib/api/auth-api-error';
 import type { ApiKeyCreated, ApiKeyDetail, ApiKeyPermission, ApiKeySummary, OAuthClientSummary } from '@/lib/api/developer';
 
 export async function loadOAuthClients(): Promise<OAuthClientSummary[]> {
   const cookieHeader = (await cookies()).toString();
-  const authApiBase = (process.env.AUTH_API_URL ?? '').replace(/\/$/, '');
+  const authApiBase = getServerConfig().auth.apiUrl.replace(/\/$/, '');
 
   const clientsRes = await fetch(`${authApiBase}/api/auth/oauth2/get-clients`, {
     headers: { cookie: cookieHeader },
@@ -42,7 +43,7 @@ export interface PermissionCatalog {
 
 export async function loadPermissionCatalog(): Promise<PermissionCatalog> {
   const cookieHeader = (await cookies()).toString();
-  const authApiBase = (process.env.AUTH_API_URL ?? '').replace(/\/$/, '');
+  const authApiBase = getServerConfig().auth.apiUrl.replace(/\/$/, '');
 
   const [scopes, discoveryRes, grantableRes] = await Promise.all([
     listOauthScopes().catch(() => [] as string[]),
@@ -123,9 +124,7 @@ export async function completeOAuthClientIcon(clientId: string, intent: string):
 }
 
 function authApiBase(): string {
-  const base = process.env.AUTH_API_URL;
-  if (!base) throw new Error('AUTH_API_URL is not configured');
-  return base.replace(/\/$/, '');
+  return getServerConfig().auth.apiUrl.replace(/\/$/, '');
 }
 
 export async function loadApiKeys(): Promise<ApiKeySummary[]> {

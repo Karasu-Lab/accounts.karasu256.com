@@ -7,16 +7,14 @@ import {
   type UploadVerifyRequest,
   type VerifiedUpload,
 } from '@karasu-lab/types/shared';
-import { MissingEnvError, vercelProtectionBypassHeaders } from '@karasu-lab/utils/server';
+import { getServerConfig } from '@/config/server';
 import { activeSessionSchema } from '../session-schemas';
 import { InternalApiError } from './internal-api-error';
 
 export type { FirebasePhotoResult, UploadVerifyRequest, VerifiedUpload };
 
 function internalUrl(path: string): string {
-  const base = process.env.API_URL;
-  if (!base) throw new MissingEnvError('API_URL');
-  return `${base}${path}`;
+  return `${getServerConfig().api.url}${path}`;
 }
 
 const APP_TOKEN_TTL_SECONDS = 120;
@@ -26,10 +24,7 @@ function base64Url(data: string | Buffer): string {
 }
 
 function signAppToken(userId: string, method: string, url: URL, body: string): string {
-  const appId = process.env.APP_ID;
-  if (!appId) throw new MissingEnvError('APP_ID');
-  const keyMaterial = process.env.APP_PRIVATE_KEY;
-  if (!keyMaterial) throw new MissingEnvError('APP_PRIVATE_KEY');
+  const { id: appId, privateKey: keyMaterial } = getServerConfig().appKey;
 
   const now = Math.floor(Date.now() / 1000);
   const header = base64Url(JSON.stringify({ alg: 'EdDSA', typ: 'JWT' }));
@@ -53,20 +48,19 @@ function signAppToken(userId: string, method: string, url: URL, body: string): s
 }
 
 async function fetchSessionToken(): Promise<string> {
-  const authApiUrl = process.env.AUTH_API_URL;
-  if (!authApiUrl) throw new MissingEnvError('AUTH_API_URL');
+  const { apiUrl: authApiUrl, appEnv } = getServerConfig().auth;
   const requestHeaders = await headers();
   let cookie = requestHeaders.get('cookie');
   if (!cookie) {
     const authorization = requestHeaders.get('authorization');
     if (authorization?.startsWith('Bearer ')) {
-      cookie = `${process.env.APP_ENV}.session_token=${authorization.slice('Bearer '.length)}`;
+      cookie = `${appEnv}.session_token=${authorization.slice('Bearer '.length)}`;
     }
   }
   if (!cookie) throw new Error('api-auth session token exchange failed: the request has no session cookie');
 
   const res = await fetch(`${authApiUrl}/api/auth/token`, {
-    headers: { cookie, ...vercelProtectionBypassHeaders(process.env.VERCEL_PROTECTION_BYPASS_SECRET) },
+    headers: { cookie },
     cache: 'no-store',
   });
   if (!res.ok) throw new Error(`api-auth session token exchange failed: ${res.status}`);

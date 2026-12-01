@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { z } from 'zod';
 import { appFlagsSchema, type AppFlags } from '@karasu-lab/types/shared';
-import { useRuntimeClientConfig } from '@/lib/client-config';
+import { useClientConfig } from '@/lib/client-config';
 
 const flagResponseSchema = z.discriminatedUnion('ok', [
   z.object({
@@ -38,12 +38,16 @@ async function fetchFlags(baseUrl: string, origin: string, keys: string[]): Prom
 }
 
 export function FlagsClientProvider({ keys, children }: { keys: (keyof AppFlags)[]; children: ReactNode }) {
-  const config = useRuntimeClientConfig();
+  const config = useClientConfig();
   const [state, setState] = useState<FlagsState>({ flags: null, ready: false });
   const keysKey = keys.join(',');
 
   useEffect(() => {
     let cancelled = false;
+    if (!config.featureFlagsApiUrl || !config.featureFlagsOrigin) {
+      setState({ flags: null, ready: true });
+      return;
+    }
     fetchFlags(config.featureFlagsApiUrl, config.featureFlagsOrigin, keysKey.split(','))
       .then((resolved) => {
         if (!cancelled) setState({ flags: resolved, ready: true });

@@ -9,7 +9,7 @@ import { toast } from '@karasu-lab/ui';
 import type { Provider } from '@/components/auth/settings/provider-section';
 import type { OAuthProvider } from '@/lib/api/oauth-providers';
 import type { ProviderProfile } from '@/lib/auth/provider-profile';
-import { useRuntimeClientConfig } from '@/lib/client-config';
+import { useClientConfig } from '@/lib/client-config';
 import { useReportLoading } from '@/components/settings/loading-context';
 
 const ProviderSectionLazy = dynamic(() => import('@/components/auth/settings/provider-section').then((m) => m.ProviderSection), {
@@ -28,7 +28,7 @@ type ProviderStreamEventsWithClients = ProviderStreamEvents & {
 
 export function ProviderSectionClient({ providers: availableProviders }: { providers: OAuthProvider[] }) {
   const t = useTranslations();
-  const config = useRuntimeClientConfig();
+  const config = useClientConfig();
   const [clients, setClients] = useState<ProviderClient[] | null>(null);
   const [profiles, setProfiles] = useState<Record<string, ProviderProfile | null>>({});
   const [profilesLoaded, setProfilesLoaded] = useState(false);
