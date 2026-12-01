@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MissingEnvError } from '@karasu-lab/utils/server';
+import { getServerConfig } from '@/config/server';
 
 const themeColorSchema = z.object({ default: z.string(), dark: z.string() });
 
@@ -21,9 +21,7 @@ const oauthProvidersSchema = z.object({
 export type OAuthProvider = z.infer<typeof oauthProvidersSchema>['providers'][number];
 
 export async function fetchOAuthProviders(): Promise<OAuthProvider[]> {
-  const base = process.env.API_URL;
-  if (!base) throw new MissingEnvError('API_URL');
-  const res = await fetch(`${base}/api/oauth/providers?usage=link`, { cache: 'no-store' });
+  const res = await fetch(`${getServerConfig().api.url}/api/oauth/providers?usage=link`, { cache: 'no-store' });
   if (!res.ok) throw new Error(`api.karasu256.com responded ${res.status} for ${res.url}`);
   return oauthProvidersSchema.parse(await res.json()).providers;
 }

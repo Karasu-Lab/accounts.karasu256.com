@@ -3,7 +3,7 @@
 import { headers } from 'next/headers';
 import { getSessionCookie } from 'better-auth/cookies';
 import { z } from 'zod';
-import { vercelProtectionBypassHeaders } from '@karasu-lab/utils/server';
+import { getServerConfig } from '@/config/server';
 import { fetchActiveSessions, fetchRevokeActiveSession } from '@/lib/api/internal';
 import { sessionSourceParseSchema, type ActiveSessionListItem } from '@/lib/session-schemas';
 
@@ -16,13 +16,11 @@ type CurrentSession = z.infer<typeof currentSessionSchema>;
 
 async function fetchCurrentSession(): Promise<CurrentSession | null> {
   const requestHeaders = await headers();
-  if (!getSessionCookie(requestHeaders, { cookiePrefix: process.env.APP_ENV })) return null;
+  const { apiUrl, appEnv } = getServerConfig().auth;
+  if (!getSessionCookie(requestHeaders, { cookiePrefix: appEnv })) return null;
 
-  const res = await fetch(`${process.env.AUTH_API_URL ?? ''}/api/auth/get-session`, {
-    headers: {
-      cookie: requestHeaders.get('cookie') ?? '',
-      ...vercelProtectionBypassHeaders(process.env.VERCEL_PROTECTION_BYPASS_SECRET),
-    },
+  const res = await fetch(`${apiUrl}/api/auth/get-session`, {
+    headers: { cookie: requestHeaders.get('cookie') ?? '' },
     cache: 'no-store',
   }).catch(() => null);
   if (!res?.ok) return null;

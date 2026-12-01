@@ -61,6 +61,25 @@ describe('proxy session detection', () => {
     expect(response.headers.get('x-middleware-rewrite')).toBe('https://dev-api-auth.karasu256.com/.well-known/assetlinks.json');
   });
 
+  it('rewrites the OAuth authorization server metadata to api-auth', () => {
+    const response = proxy(new NextRequest('https://dev-accounts.karasu256.com/.well-known/oauth-authorization-server'));
+    expect(response.headers.get('x-middleware-rewrite')).toBe('https://dev-api-auth.karasu256.com/api/auth/.well-known/oauth-authorization-server');
+  });
+
+  it('does not depend on the configuration of features the proxy does not use', () => {
+    vi.stubEnv('API_URL', undefined);
+    vi.stubEnv('APP_ID', undefined);
+    vi.stubEnv('APP_PRIVATE_KEY', undefined);
+    vi.stubEnv('INTERNAL_API_SECRET', undefined);
+    vi.stubEnv('CDN_URL', undefined);
+    expect(proxy(settingsRequest('')).headers.get('location')).toContain('https://dev-auth.karasu256.com/sign-in');
+  });
+
+  it('fails with the name of the missing variable when the auth configuration is incomplete', () => {
+    vi.stubEnv('APP_ENV', undefined);
+    expect(() => proxy(settingsRequest(''))).toThrow(/APP_ENV/);
+  });
+
   it('lets a request through when the cookie is shared across the subdomains', async () => {
     const setCookies = await signUpSetCookies('preview', 'karasu256.com');
     const cookie = cookieHeaderFor(setCookies, 'fix-session-cookie-name-from-app-env.dev-accounts.karasu256.com');

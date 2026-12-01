@@ -5,7 +5,7 @@ import { REGEXP_ONLY_DIGITS_AND_CHARS } from 'input-otp';
 import { Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button, Dialog, DialogBackdrop, DialogPopup, DialogPortal, DialogTitle, Label, toast } from '@karasu-lab/ui';
-import { useRuntimeClientConfig } from '@/lib/client-config';
+import { useClientConfig } from '@/lib/client-config';
 import { loadMinecraftServerAddress } from '@/lib/actions/minecraft';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { LoadingButton } from '@/components/ui/loading-button';
@@ -20,7 +20,7 @@ export interface MinecraftVerifyDialogProps {
 
 export function MinecraftVerifyDialog({ open, onOpenChange, onVerified }: MinecraftVerifyDialogProps) {
   const t = useTranslations('connections.minecraftVerify');
-  const config = useRuntimeClientConfig();
+  const config = useClientConfig();
   const [code, setCode] = useState('');
   const [verifying, setVerifying] = useState(false);
   const [address, setAddress] = useState<string | null>(null);
@@ -45,6 +45,10 @@ export function MinecraftVerifyDialog({ open, onOpenChange, onVerified }: Minecr
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!config.mcAuthUrl) {
+      toast.error(t('failed'));
+      return;
+    }
     setVerifying(true);
     try {
       const url = new URL('/api/mc/verify', config.mcAuthUrl);

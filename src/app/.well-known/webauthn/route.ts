@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServerConfig } from '@/lib/config';
+import { getServerConfig } from '@/config/server';
 
 /**
  * WebAuthn Related Origin Requests manifest, letting auth.karasu256.com use
@@ -8,5 +8,7 @@ import { getServerConfig } from '@/lib/config';
  * GET /.well-known/webauthn
  */
 export function GET() {
-  return NextResponse.json({ origins: getServerConfig().webauthn.expectedOrigins });
+  const webauthn = getServerConfig().webauthn;
+  if (!webauthn) return NextResponse.json({ error: 'webauthn_not_configured' }, { status: 503 });
+  return NextResponse.json({ origins: webauthn.expectedOrigins });
 }

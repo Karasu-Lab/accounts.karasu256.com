@@ -1,17 +1,14 @@
 import { cache } from 'react';
 import { headers } from 'next/headers';
 import { getSessionCookie } from 'better-auth/cookies';
-import { vercelProtectionBypassHeaders } from '@karasu-lab/utils/server';
+import { getServerConfig } from '@/config/server';
 import type { SessionUser } from '@karasu-lab/types/shared';
 
 export type { SessionUser };
 
 async function fetchSessionUser(cookie: string): Promise<SessionUser> {
-  const res = await fetch(`${process.env.AUTH_API_URL ?? ''}/api/auth/get-session`, {
-    headers: {
-      cookie,
-      ...vercelProtectionBypassHeaders(process.env.VERCEL_PROTECTION_BYPASS_SECRET),
-    },
+  const res = await fetch(`${getServerConfig().auth.apiUrl}/api/auth/get-session`, {
+    headers: { cookie },
     cache: 'no-store',
   });
   if (!res.ok) throw new Error(`get-session responded ${res.status}`);
@@ -31,7 +28,7 @@ async function fetchSessionUser(cookie: string): Promise<SessionUser> {
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const requestHeaders = await headers();
-  const sessionCookie = getSessionCookie(requestHeaders, { cookiePrefix: process.env.APP_ENV });
+  const sessionCookie = getSessionCookie(requestHeaders, { cookiePrefix: getServerConfig().auth.appEnv });
   if (!sessionCookie) return null;
 
   return fetchSessionUser(requestHeaders.get('cookie') ?? '').catch(() => null);

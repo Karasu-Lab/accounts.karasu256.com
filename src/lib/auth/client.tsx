@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { createAppAuthClient } from '@karasu-lab/utils/client';
-import type { ClientConfig } from '@/lib/auth/client-config';
+import type { ClientConfig } from '@/config/client';
 
 /** The app auth client and the configuration it was built from. */
 export interface AuthClientHandle extends ReturnType<typeof createAppAuthClient> {

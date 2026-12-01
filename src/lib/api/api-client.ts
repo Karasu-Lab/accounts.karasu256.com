@@ -1,9 +1,7 @@
-import { MissingEnvError } from '@karasu-lab/utils/server';
+import { getServerConfig } from '@/config/server';
 
 function apiUrl(path: string): string {
-  const base = process.env.API_URL;
-  if (!base) throw new MissingEnvError('API_URL');
-  return `${base}${path}`;
+  return `${getServerConfig().api.url}${path}`;
 }
 
 async function readJson<T>(res: Response): Promise<T> {
