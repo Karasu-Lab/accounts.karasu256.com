@@ -11,8 +11,8 @@
  *    restates the item ("サインアウトします" under サインアウト) never
  *    appears.
  * 2. Descriptions that carry information stay: the profile item shows
- *    the account's email address, and another account's row shows its
- *    email address when the row is titled with a display name.
+ *    the account's email address. (Other accounts are listed in the
+ *    header account menu, not here.)
  */
 import * as React from 'react';
 import { act } from 'react';
@@ -59,14 +59,7 @@ vi.mock('next/link', () => ({
 
 const menuValue = {
   appUrl: 'https://karasu256.com',
-  accounts: [
-    { uid: 'other-1', email: 'other@example.com', displayName: 'Other User' },
-    { uid: 'other-2', email: 'nameless@example.com' },
-  ],
   onSignOut: () => {},
-  onSwitchAccount: () => {},
-  onAddAccount: () => {},
-  onRemoveAccount: () => {},
 };
 
 const userValue = {
@@ -110,11 +103,11 @@ function itemByTitle(title: string): Element {
 
 describe('settings menu descriptions', () => {
   it('shows no restating description on the section and action items', () => {
-    for (const text of ['アカウントを保護します', '外部アカウントを連携します', '認可したアプリを管理します', '開発者向けツールを管理します', '別のアカウントを追加します', 'karasu256.com へ移動します', 'サインアウトします']) {
+    for (const text of ['アカウントを保護します', '外部アカウントを連携します', '認可したアプリを管理します', '開発者向けツールを管理します', 'karasu256.com へ移動します', 'サインアウトします']) {
       expect(container.textContent).not.toContain(text);
     }
     // The items themselves are all still there, title only.
-    for (const title of ['セキュリティ', 'アカウント連携', '認可したアプリ', 'デベロッパー', '別のアカウントを追加', 'karasu256.comへ戻る', 'サインアウト']) {
+    for (const title of ['セキュリティ', 'アカウント連携', '認可したアプリ', '有効なセッション', 'デベロッパー', 'karasu256.comへ戻る', 'サインアウト']) {
       expect(itemByTitle(title)).toBeTruthy();
     }
   });
@@ -123,12 +116,7 @@ describe('settings menu descriptions', () => {
     expect(itemByTitle('デバッグ').textContent).toContain('診断情報を表示します');
   });
 
-  it('keeps the email addresses as the account items descriptions', () => {
+  it('keeps the account email address as the profile item description', () => {
     expect(itemByTitle('Me').textContent).toContain('me@example.com');
-    expect(itemByTitle('Other User').textContent).toContain('other@example.com');
-    // An account row titled with its email shows no second line.
-    const nameless = itemByTitle('nameless@example.com');
-    expect(nameless.textContent?.match(/nameless@example\.com/g)).toHaveLength(1);
-    expect(container.textContent).not.toContain('このアカウントに切り替える');
   });
 });

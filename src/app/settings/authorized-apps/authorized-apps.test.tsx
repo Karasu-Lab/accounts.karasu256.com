@@ -9,8 +9,8 @@
  *    item group (joined items, no accordion), titled with the app's
  *    name and described with its authorization date.
  * 2. Selecting an item opens the app's information dialog with its
- *    client ID and approved permissions; the revoke control there
- *    hands over to the revoke confirmation, and confirming removes
+ *    client ID and approved permissions. The item's own revoke
+ *    control opens the revoke confirmation, and confirming removes
  *    the app from the list.
  * 3. Loading, failed, and loaded-but-empty are distinct states: a
  *    failed load shows an error with a retry — never the empty text.
@@ -143,7 +143,7 @@ describe('authorized apps screen', () => {
     expect(items()[1].className).toContain('rounded-t-none');
   });
 
-  it('opens the information dialog from an item and revokes through the confirmation', async () => {
+  it('opens the information dialog from an item with its client ID and approved permissions', async () => {
     await render();
     const firstButton = items()[0].querySelector('button');
     await act(async () => {
@@ -152,9 +152,12 @@ describe('authorized apps screen', () => {
     const dialog = container.querySelector('[data-testid="info-dialog"]');
     expect(dialog?.textContent).toContain('client-one');
     expect(dialog?.textContent).toContain('authorizedApps.scopes.read:profile');
+  });
 
+  it('revokes through the item control and the confirmation', async () => {
+    await render();
     await act(async () => {
-      buttonByText('authorizedApps.revoke')?.click();
+      items()[0].querySelector<HTMLButtonElement>('button[aria-label="authorizedApps.revoke"]')?.click();
     });
     expect(container.querySelector('[data-testid="confirm-dialog"]')).not.toBeNull();
 
