@@ -69,6 +69,7 @@
   "vars": {
     "API_URL": "https://api.karasu256.com",
     "APP_ENV": "production",
+    "APP_URL": "https://accounts.karasu256.com",
     "ROOT_APP_URL": "https://karasu256.com",
     "AUTH_URL": "https://auth.karasu256.com",
     "AUTH_API_URL": "https://api-auth.karasu256.com",

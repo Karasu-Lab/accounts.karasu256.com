@@ -13,9 +13,7 @@ import { useReportLoading } from '@/components/settings/loading-context';
 
 type ListState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; apps: AuthorizedAppSummary[] };
 
-const APP_ICON_BACKGROUND_COLOR = '#ea580c';
-
-export function AuthorizedAppsClient() {
+export function AuthorizedAppsClient({ iconBackgroundColor = '#ea580c' }: { iconBackgroundColor?: string }) {
   const auth = useAuthClient();
   const t = useTranslations();
   const reportError = useReportError();
@@ -98,7 +96,7 @@ export function AuthorizedAppsClient() {
               autoFitText
               icon={AppWindow}
               iconImageSrc={authorizedAppIconUrl(auth.config.cdnUrl, app.clientId)}
-              iconBackgroundColor={APP_ICON_BACKGROUND_COLOR}
+              iconBackgroundColor={iconBackgroundColor}
               onClick={() => openInfo(app)}
               trailing={
                 <span className="flex items-center gap-1">

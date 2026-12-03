@@ -6,6 +6,7 @@ import { geistSans, geistMono, notoSansJP } from '@karasu-lab/ui/fonts';
 import { defaultLocale } from '@/i18n/locales';
 import { LocaleProvider } from '@/components/locale-provider';
 import { RootProviders } from '@/components/root-providers';
+import { getMetadataBase } from '@/config/server/metadata-base';
 import jaMessages from '../../messages/ja.json';
 
 config.autoAddCss = false;
@@ -14,7 +15,7 @@ const siteTitle = jaMessages.Metadata.siteTitle;
 const siteDescription = jaMessages.Metadata.siteDescription;
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://accounts.karasu256.com'),
+  metadataBase: getMetadataBase(),
   title: { default: siteTitle, template: '%s' },
   description: siteDescription,
   icons: {
