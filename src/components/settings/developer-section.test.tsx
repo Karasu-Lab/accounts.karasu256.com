@@ -9,8 +9,8 @@ import type { OAuthClientDialog } from './oauth-client-dialog';
 import type { OAuthClientRow } from './oauth-client-row';
 import { StoreProvider } from '@/app/settings/developer/store-provider';
 
-const api = vi.hoisted(() => ({ clients: vi.fn(), info: vi.fn(), update: vi.fn(), saveInfo: vi.fn() }));
-const screen = vi.hoisted(() => ({ row: null as unknown, dialog: null as unknown }));
+const api = vi.hoisted(() => ({ clients: vi.fn(), info: vi.fn(), update: vi.fn(), saveInfo: vi.fn(), keys: vi.fn(), keyDetail: vi.fn() }));
+const screen = vi.hoisted(() => ({ row: null as unknown, dialog: null as unknown, keyRow: null as unknown, keyDialog: null as unknown }));
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
@@ -18,8 +18,8 @@ vi.mock('@karasu-lab/ui', () => ({ Button: () => null, ConfirmDialog: () => null
 
 vi.mock('@/lib/actions/developer', () => ({
   deleteApiKey: vi.fn(),
-  loadApiKeyDetail: vi.fn(),
-  loadApiKeys: async () => [],
+  loadApiKeyDetail: api.keyDetail,
+  loadApiKeys: api.keys,
   loadOAuthClientInfo: api.info,
   loadOAuthClients: api.clients,
   saveOAuthClientInfo: api.saveInfo,
@@ -38,8 +38,18 @@ vi.mock('@/components/settings/developer-permissions-context',() => {
 });
 vi.mock('./loading-context', () => ({ useReportLoading: () => {} }));
 vi.mock('./settings-item-container', () => ({ SettingsItemGroup: ({ children }: { children: React.ReactNode }) => children }));
-vi.mock('./api-key-row', () => ({ ApiKeyRow: () => null }));
-vi.mock('./create-api-key-dialog', () => ({ CreateApiKeyDialog: () => null }));
+vi.mock('./api-key-row', () => ({
+  ApiKeyRow: (props: unknown) => {
+    screen.keyRow = props;
+    return null;
+  },
+}));
+vi.mock('./create-api-key-dialog', () => ({
+  CreateApiKeyDialog: (props: { apiKey?: unknown }) => {
+    if (props.apiKey) screen.keyDialog = props;
+    return null;
+  },
+}));
 vi.mock('./oauth-client-info-dialog', () => ({ OAuthClientInfoDialog: () => null }));
 vi.mock('./oauth-client-test-dialog', () => ({ OAuthClientTestDialog: () => null }));
 vi.mock('./rotate-secret-dialog', () => ({ RotateSecretDialog: () => null }));
@@ -79,6 +89,8 @@ describe('editing an OAuth client', () => {
     screen.row = null;
     screen.dialog = null;
     api.saveInfo.mockResolvedValue({});
+    api.keys.mockResolvedValue([]);
+    screen.keyDialog = null;
     root = createRoot(document.createElement('div'));
   });
 
@@ -108,6 +120,24 @@ describe('editing an OAuth client', () => {
     await act(async () => respond({ name: 'Client', description: 'Loaded', icon_url: null, resource: null, public: true }));
     expect(dialog().loadingClient).toBe(false);
     expect(dialog().client?.description).toBe('Loaded');
+  });
+
+  it('opens the API key dialog before the permissions arrive', async () => {
+    const key = { id: 'key-one', name: 'Key' };
+    api.clients.mockResolvedValue([]);
+    api.keys.mockResolvedValue([key]);
+    let respond!: (detail: unknown) => void;
+    api.keyDetail.mockReturnValue(new Promise((resolve) => (respond = resolve)));
+    await render();
+    const keyRow = () => screen.keyRow as { onEdit: (target: unknown) => void };
+    const keyDialog = () => screen.keyDialog as { loadingKey: boolean; apiKey: { permissionsBitmask?: string } };
+
+    await act(async () => keyRow().onEdit(key));
+    expect(keyDialog().loadingKey).toBe(true);
+
+    await act(async () => respond({ permissions_bitmask: 'AQ' }));
+    expect(keyDialog().loadingKey).toBe(false);
+    expect(keyDialog().apiKey.permissionsBitmask).toBe('AQ');
   });
 
   it.each([

@@ -12,11 +12,10 @@ interface ApiKeyRowProps {
   onDelete: (_id: string) => void;
   hasItemAbove?: boolean;
   hasItemBelow?: boolean;
+  iconBackgroundColor?: string;
 }
 
-const DEVELOPER_ICON_BACKGROUND_COLOR = '#475569';
-
-export function ApiKeyRow({ apiKey, onEdit, onDelete, hasItemAbove, hasItemBelow }: ApiKeyRowProps) {
+export function ApiKeyRow({ apiKey, onEdit, onDelete, hasItemAbove, hasItemBelow, iconBackgroundColor = '#475569' }: ApiKeyRowProps) {
   const t = useTranslations();
 
   const description = [
@@ -30,7 +29,7 @@ export function ApiKeyRow({ apiKey, onEdit, onDelete, hasItemAbove, hasItemBelow
       title={apiKey.name ?? ''}
       description={description}
       icon={KeyRound}
-      iconBackgroundColor={DEVELOPER_ICON_BACKGROUND_COLOR}
+      iconBackgroundColor={iconBackgroundColor}
       hasItemAbove={hasItemAbove}
       hasItemBelow={hasItemBelow}
       trailing={

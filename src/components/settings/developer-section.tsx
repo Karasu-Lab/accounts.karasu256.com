@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button, ConfirmDialog } from '@karasu-lab/ui';
-import { deleteApiKey, loadApiKeyDetail, loadApiKeys, loadOAuthClients } from '@/lib/actions/developer';
+import { deleteApiKey, loadApiKeys, loadOAuthClients } from '@/lib/actions/developer';
 import { deleteOAuthClient, type ApiKeyCreated, type ApiKeySummary, type OAuthClientCreated, type OAuthClientSummary } from '@/lib/api/developer';
 import { useReportLoading } from './loading-context';
 import type { ApiKeyEditTarget } from './use-create-api-key-dialog';
 import { useAuthClient } from '@/lib/auth/client';
-import { useStore } from '@/app/settings/developer/store-provider';
+import { useClientStore, useKeyStore } from '@/app/settings/developer/store-provider';
 import { ApiKeyRow } from './api-key-row';
 import { OAuthClientRow } from './oauth-client-row';
 import { SettingsItemGroup } from './settings-item-container';
@@ -26,7 +26,8 @@ type ListState<T> = { status: 'loading' } | { status: 'error' } | { status: 'loa
 export function DeveloperSection() {
   const auth = useAuthClient();
   const t = useTranslations();
-  const store = useStore();
+  const clientStore = useClientStore();
+  const keyStore = useKeyStore();
 
   const [clientsState, setClientsState] = useState<ListState<OAuthClientSummary>>({ status: 'loading' });
   const [keysState, setKeysState] = useState<ListState<ApiKeySummary>>({ status: 'loading' });
@@ -39,6 +40,7 @@ export function DeveloperSection() {
   const [rotatingClient, setRotatingClient] = useState<OAuthClientSummary | null>(null);
   const [keyDialogOpen, setKeyDialogOpen] = useState(false);
   const [editingKey, setEditingKey] = useState<ApiKeyEditTarget | null>(null);
+  const [loadingKeyId, setLoadingKeyId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
 
   const reloadClients = useCallback(async () => {
@@ -72,15 +74,18 @@ export function DeveloperSection() {
   async function openEditClient(client: OAuthClientSummary) {
     setEditingClient(client);
     setLoadingClientId(client.client_id);
-    const loaded = await store.load(client);
+    const loaded = await clientStore.load(client);
     setLoadingClientId((current) => (current === client.client_id ? null : current));
     setEditingClient((current) => (current?.client_id === client.client_id ? loaded : current));
   }
 
   async function openEditKey(key: ApiKeySummary) {
-    const detail = await loadApiKeyDetail(key.id).catch(() => null);
-    if (!detail) return;
-    setEditingKey({ summary: key, permissionsBitmask: detail.permissions_bitmask });
+    const target = { summary: key };
+    setEditingKey(target);
+    setLoadingKeyId(key.id);
+    const loaded = await keyStore.load(target).catch(() => null);
+    setLoadingKeyId((current) => (current === key.id ? null : current));
+    setEditingKey((current) => (current?.summary.id === key.id ? loaded : current));
   }
 
   function updateClients(update: (_prev: OAuthClientSummary[]) => OAuthClientSummary[]) {
@@ -99,8 +104,9 @@ export function DeveloperSection() {
     updateClients((prev) => prev.map((c) => (c.client_id === updated.client_id ? updated : c)));
   }
 
-  function handleKeyCreated(key: ApiKeyCreated) {
-    updateKeys((prev) => [key, ...prev]);
+  function handleKeySaved(key: ApiKeyCreated | null) {
+    if (key) updateKeys((prev) => [key, ...prev]);
+    else void reloadKeys();
   }
 
   async function confirmDelete() {
@@ -188,7 +194,7 @@ export function DeveloperSection() {
       <OAuthClientDialog
         open={clientDialogOpen}
         onOpenChange={setClientDialogOpen}
-        onSave={store.save}
+        onSave={clientStore.save}
         onSaved={handleClientCreated}
       />
       {infoClient && (
@@ -217,20 +223,21 @@ export function DeveloperSection() {
           }}
           client={editingClient}
           loadingClient={loadingClientId === editingClient.client_id}
-          onSave={store.save}
+          onSave={clientStore.save}
           onSaved={handleClientUpdated}
         />
       )}
-      <CreateApiKeyDialog open={keyDialogOpen} onOpenChange={setKeyDialogOpen} onCreated={handleKeyCreated} />
+      <CreateApiKeyDialog open={keyDialogOpen} onOpenChange={setKeyDialogOpen} onSave={keyStore.save} onSaved={handleKeySaved} />
       {editingKey && (
         <CreateApiKeyDialog
           open={editingKey !== null}
           onOpenChange={(open) => {
             if (!open) setEditingKey(null);
           }}
-          onCreated={handleKeyCreated}
           apiKey={editingKey}
-          onUpdated={() => void reloadKeys()}
+          loadingKey={loadingKeyId === editingKey.summary.id}
+          onSave={keyStore.save}
+          onSaved={handleKeySaved}
         />
       )}
       {rotatingClient && (

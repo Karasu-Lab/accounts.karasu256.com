@@ -8,8 +8,6 @@ import { Checkbox, RadioGroupItem, Switch } from '@karasu-lab/ui';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/lib/use-is-mobile';
 
-const DEFAULT_ICON_BACKGROUND_COLOR = '#8e8e93';
-
 export interface SettingsItemNestedItemData {
   key: string;
   title: string;
@@ -59,9 +57,7 @@ const STANDALONE_POSITION: SettingsItemPosition = { hasItemAbove: false, hasItem
 /** The position of the item inside its `SettingsItemGroup`, so any item component joins its neighbours without forwarding props. */
 const SettingsItemPositionContext = React.createContext<SettingsItemPosition>(STANDALONE_POSITION);
 
-const MIN_FONT_SIZE_PX = 10;
-
-export function FittingText({ text, autoFit, className }: { text: string; autoFit: boolean; className?: string }) {
+export function FittingText({ text, autoFit, minFontSizePx = 10, className }: { text: string; autoFit: boolean; minFontSizePx?: number; className?: string }) {
   const ref = React.useRef<HTMLSpanElement>(null);
 
   React.useEffect(() => {
@@ -70,7 +66,7 @@ export function FittingText({ text, autoFit, className }: { text: string; autoFi
     const fit = () => {
       el.style.fontSize = '';
       let size = Number.parseFloat(window.getComputedStyle(el).fontSize);
-      while (el.scrollWidth > el.clientWidth && size > MIN_FONT_SIZE_PX) {
+      while (el.scrollWidth > el.clientWidth && size > minFontSizePx) {
         size -= 1;
         el.style.fontSize = `${size}px`;
       }
@@ -79,7 +75,7 @@ export function FittingText({ text, autoFit, className }: { text: string; autoFi
     const observer = new ResizeObserver(fit);
     if (el.parentElement) observer.observe(el.parentElement);
     return () => observer.disconnect();
-  }, [autoFit, text]);
+  }, [autoFit, text, minFontSizePx]);
 
   return (
     <span ref={ref} className={cn('block', autoFit ? 'whitespace-nowrap' : 'break-words', className)}>
@@ -122,7 +118,7 @@ export function SettingsItemContainer({
   iconImageSrc,
   iconNode,
   iconBadge,
-  iconBackgroundColor = DEFAULT_ICON_BACKGROUND_COLOR,
+  iconBackgroundColor = '#8e8e93',
   iconBackgroundColorDark = iconBackgroundColor,
   arrowIcon: ArrowIcon = ChevronRight,
   href,
