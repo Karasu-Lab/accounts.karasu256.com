@@ -32,7 +32,7 @@ it('renders an item for each loaded settings page', async () => {
     );
   });
 
-  expect(container.querySelector('a[href="/settings/example"]')?.textContent).toContain('Example');
+  expect(container.querySelector('a[href="/settings/example"]')?.getAttribute('aria-label')).toBe('Example');
 
   await act(async () => root.unmount());
 });
