@@ -5,22 +5,24 @@ import { useEffect, useState } from 'react';
 import { KeyRound, Type } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button, Input } from '@karasu-lab/ui';
-import { createApiKey, updateApiKeyPermissions } from '@/lib/actions/developer';
+import type { ApiKeyFormValues } from '@/app/settings/developer/schema';
 import { decodePermissionBitmask, type ApiKeyCreated, type ApiKeyPermission, type ApiKeySummary } from '@/lib/api/developer';
+import type { Save } from '@/lib/store';
 import type { SettingsDialogSpec } from './settings-dialog';
 import { useDeveloperPermissions } from './developer-permissions-context';
 
 export interface ApiKeyEditTarget {
   summary: ApiKeySummary;
-  permissionsBitmask: string;
+  permissionsBitmask?: string;
 }
 
 interface UseCreateApiKeyDialogArgs {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreated: (key: ApiKeyCreated) => void;
   apiKey?: ApiKeyEditTarget | null;
-  onUpdated?: () => void;
+  loadingKey?: boolean;
+  onSave: Save<ApiKeyEditTarget, ApiKeyFormValues, ApiKeyCreated | null>;
+  onSaved: (key: ApiKeyCreated | null) => void;
 }
 
 interface PermissionResourceGroup {
@@ -47,7 +49,7 @@ function groupByOperation(permissions: ApiKeyPermission[]): PermissionOperationG
   }));
 }
 
-export function useCreateApiKeyDialog({ open, onOpenChange, onCreated, apiKey, onUpdated }: UseCreateApiKeyDialogArgs): {
+export function useCreateApiKeyDialog({ open, onOpenChange, apiKey, loadingKey = false, onSave, onSaved }: UseCreateApiKeyDialogArgs): {
   spec: SettingsDialogSpec;
   done?: React.ReactNode;
 } {
@@ -70,6 +72,7 @@ export function useCreateApiKeyDialog({ open, onOpenChange, onCreated, apiKey, o
   useEffect(() => {
     if (!open || !apiKey) return;
     setName(apiKey.summary.name ?? '');
+    if (apiKey.permissionsBitmask === undefined) return;
     setSelected(new Set(decodePermissionBitmask(grantable.map((permission) => permission.publicId), apiKey.permissionsBitmask)));
   }, [open, apiKey, grantable]);
 
@@ -86,15 +89,10 @@ export function useCreateApiKeyDialog({ open, onOpenChange, onCreated, apiKey, o
     if (!apiKey && !name.trim()) return;
     setLoading(true);
     try {
-      if (apiKey) {
-        await updateApiKeyPermissions(apiKey.summary.id, [...selected]);
-        onUpdated?.();
-        onOpenChange(false);
-      } else {
-        const result = await createApiKey(name.trim(), [...selected]);
-        setCreatedKey(result);
-        onCreated(result);
-      }
+      const result = await onSave({ name, permissionIds: [...selected] }, apiKey ?? undefined);
+      onSaved(result);
+      if (result) setCreatedKey(result);
+      else onOpenChange(false);
     } finally {
       setLoading(false);
     }
@@ -110,7 +108,7 @@ export function useCreateApiKeyDialog({ open, onOpenChange, onCreated, apiKey, o
     title: apiKey ? (apiKey.summary.name ?? t('settings.developer.createKey')) : t('settings.developer.createKey'),
     running: loading,
     primaryLabel: apiKey ? t('settings.developer.dialog.save') : t('settings.developer.dialog.create'),
-    primaryDisabled: apiKey ? false : !name.trim(),
+    primaryDisabled: loadingKey || (!apiKey && !name.trim()),
     onPrimary: handlePrimary,
     cancelLabel: t('settings.developer.dialog.cancel'),
     editorSaveLabel: t('settings.developer.dialog.save'),
@@ -139,6 +137,7 @@ export function useCreateApiKeyDialog({ open, onOpenChange, onCreated, apiKey, o
             ? t(`permissions.operations.${group.operation}.label`)
             : group.operation,
           icon: KeyRound,
+          skeleton: loadingKey,
           items: group.resources.map((resourceGroup) => ({
             key: resourceGroup.resource,
             title: t(`permissions.sections.${resourceGroup.resource}.label`),
