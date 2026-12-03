@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { settingsPageMetadata } from '@/lib/settings-page-metadata';
 import { ActiveSessionsClient } from './client';
+import { activeSessionsMeta } from './meta';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t('activeSessions.title') };
+export function generateMetadata(): Promise<Metadata> {
+  return settingsPageMetadata(activeSessionsMeta);
 }
 
 export default function ActiveSessionsPage() {

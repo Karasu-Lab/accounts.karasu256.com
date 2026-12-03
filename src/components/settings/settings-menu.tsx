@@ -1,25 +1,42 @@
 'use client';
 
-import { AppWindow, Bug, Code2, ExternalLink, Link as LinkIcon, LogOut, MonitorSmartphone, Pencil, Shield, User } from 'lucide-react';
+import { AppWindow, Bug, Code2, ExternalLink, Link as LinkIcon, LogOut, MonitorSmartphone, Pencil, Settings, Shield, User, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { SettingsPageGroup, SettingsPageIcon } from '@/lib/settings-page';
 import { SettingsItemContainer, SettingsItemGroup } from './settings-item-container';
 import { useSettingsMenu } from './settings-menu-context';
+import { useSettingsPages } from './settings-pages-context';
 import { useSettingsUser } from './user-context';
+
+const ICONS: Record<SettingsPageIcon, LucideIcon> = {
+  user: User,
+  shield: Shield,
+  link: LinkIcon,
+  'app-window': AppWindow,
+  'monitor-smartphone': MonitorSmartphone,
+  code: Code2,
+  bug: Bug,
+  settings: Settings,
+};
+
+const LISTED_GROUPS: SettingsPageGroup[] = ['account', 'tools'];
 
 export function SettingsMenu() {
   const t = useTranslations();
   const { user, ready } = useSettingsUser();
   const { appUrl, onSignOut } = useSettingsMenu();
+  const pages = useSettingsPages();
+  const profile = pages.find((page) => page.group === 'profile');
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-8">
-      {ready && (
+      {ready && profile && (
         <SettingsItemGroup>
           <SettingsItemContainer
-            href="/settings/profile"
-            icon={User}
+            href={profile.href}
+            icon={ICONS[profile.icon]}
             iconImageSrc={user.image ?? undefined}
-            iconBackgroundColor="#2563eb"
+            iconBackgroundColor={profile.iconBackgroundColor}
             title={user.name || user.email || user.id}
             description={user.email}
             arrowIcon={Pencil}
@@ -28,33 +45,22 @@ export function SettingsMenu() {
         </SettingsItemGroup>
       )}
 
-      <SettingsItemGroup>
-        <SettingsItemContainer href="/settings/security" icon={Shield} iconBackgroundColor="#16a34a" title={t('settings.sections.security')} />
-        <SettingsItemContainer href="/settings/linking" icon={LinkIcon} iconBackgroundColor="#9333ea" title={t('settings.sections.connections')} />
-        <SettingsItemContainer
-          href="/settings/authorized-apps"
-          icon={AppWindow}
-          iconBackgroundColor="#ea580c"
-          title={t('settings.sections.authorizedApps')}
-        />
-        <SettingsItemContainer
-          href="/settings/active-sessions"
-          icon={MonitorSmartphone}
-          iconBackgroundColor="#0891b2"
-          title={t('settings.sections.activeSessions')}
-        />
-      </SettingsItemGroup>
-
-      <SettingsItemGroup>
-        <SettingsItemContainer href="/settings/developer" icon={Code2} iconBackgroundColor="#475569" title={t('settings.sections.developer')} />
-        <SettingsItemContainer
-          href="/settings/debug"
-          icon={Bug}
-          iconBackgroundColor="#dc2626"
-          title={t('settings.sections.debug')}
-          description={t('settings.menu.descriptions.debug')}
-        />
-      </SettingsItemGroup>
+      {LISTED_GROUPS.map((group) => (
+        <SettingsItemGroup key={group}>
+          {pages
+            .filter((page) => page.group === group)
+            .map((page) => (
+              <SettingsItemContainer
+                key={page.href}
+                href={page.href}
+                icon={ICONS[page.icon]}
+                iconBackgroundColor={page.iconBackgroundColor}
+                title={page.title}
+                description={page.description}
+              />
+            ))}
+        </SettingsItemGroup>
+      ))}
 
       {ready && (
         <SettingsItemGroup>

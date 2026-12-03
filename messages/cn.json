@@ -65,14 +65,6 @@
   },
   "settings": {
     "title": "账户设置",
-    "sections": {
-      "security": "安全",
-      "connections": "账户关联",
-      "authorizedApps": "已授权的应用",
-      "activeSessions": "活跃会话",
-      "debug": "调试",
-      "developer": "开发者"
-    },
     "menu": {
       "descriptions": {
         "debug": "显示诊断信息"

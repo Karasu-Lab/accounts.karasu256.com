@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { settingsPageMetadata } from '@/lib/settings-page-metadata';
 import { AuthorizedAppsClient } from './client';
+import { authorizedAppsMeta } from './meta';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t('authorizedApps.title') };
+export function generateMetadata(): Promise<Metadata> {
+  return settingsPageMetadata(authorizedAppsMeta);
 }
 
-/** Authorized apps page — lists the OAuth apps the user has approved, with revocation. */
 export default function AuthorizedAppsPage() {
   return <AuthorizedAppsClient />;
 }
