@@ -128,8 +128,8 @@
         "keyName": "キー名",
         "upload": "アップロード",
         "uploading": "アップロード中",
-        "copySecret": "シークレットをコピー",
-        "copyKey": "API キーをコピー",
+        "copy": "コピー",
+        "copied": "コピーしました",
         "done": "閉じる"
       },
       "menu": "メニュー",
