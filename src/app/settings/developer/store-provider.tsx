@@ -2,16 +2,32 @@
 
 import { useMemo, type ReactNode } from 'react';
 import { useDeveloperPermissions } from '@/components/settings/developer-permissions-context';
-import { loadOAuthClientInfo, saveOAuthClientInfo } from '@/lib/actions/developer';
-import { createOAuthClient, decodePermissionBitmask, updateOAuthClient, type OAuthClientCreated, type OAuthClientSummary } from '@/lib/api/developer';
+import type { ApiKeyEditTarget } from '@/components/settings/use-create-api-key-dialog';
+import { createApiKey, loadApiKeyDetail, loadOAuthClientInfo, saveOAuthClientInfo, updateApiKeyPermissions } from '@/lib/actions/developer';
+import { createOAuthClient, decodePermissionBitmask, updateOAuthClient, type ApiKeyCreated, type OAuthClientCreated, type OAuthClientSummary } from '@/lib/api/developer';
 import { useAuthClient } from '@/lib/auth/client';
 import { uploadOAuthClientIcon } from '@/lib/avatar/oauth-client-icon-upload';
 import { createStoreContext, type Store } from '@/lib/store';
-import { authMethodSchema, clientTypeSchema, oauthClientFormSchema, savedClientAuthSchema, type OAuthClientFormValues } from './schema';
+import { apiKeyFormSchema, authMethodSchema, clientTypeSchema, oauthClientFormSchema, savedClientAuthSchema, type ApiKeyFormValues, type OAuthClientFormValues } from './schema';
 
-const { Provider, useStore } = createStoreContext<OAuthClientSummary, OAuthClientFormValues, OAuthClientCreated>();
+const { Provider: ClientProvider, useStore: useClientStore } = createStoreContext<OAuthClientSummary, OAuthClientFormValues, OAuthClientCreated>();
+const { Provider: KeyProvider, useStore: useKeyStore } = createStoreContext<ApiKeyEditTarget, ApiKeyFormValues, ApiKeyCreated | null>();
 
-export { useStore };
+export { useClientStore, useKeyStore };
+
+const keyStore: Store<ApiKeyEditTarget, ApiKeyFormValues, ApiKeyCreated | null> = {
+  async load(target) {
+    const detail = await loadApiKeyDetail(target.summary.id);
+    if (!detail) throw new Error(`Failed to load API key ${target.summary.id}`);
+    return { ...target, permissionsBitmask: detail.permissions_bitmask };
+  },
+  async save(values, target) {
+    const { name, permissionIds } = apiKeyFormSchema.parse(values);
+    if (!target) return createApiKey(name, permissionIds);
+    await updateApiKeyPermissions(target.summary.id, permissionIds);
+    return null;
+  },
+};
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const auth = useAuthClient();
@@ -65,5 +81,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [auth, scopeUniverse]
   );
 
-  return <Provider store={store}>{children}</Provider>;
+  return (
+    <ClientProvider store={store}>
+      <KeyProvider store={keyStore}>{children}</KeyProvider>
+    </ClientProvider>
+  );
 }

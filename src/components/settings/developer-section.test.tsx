@@ -101,6 +101,7 @@ describe('editing an OAuth client', () => {
     api.saveInfo.mockResolvedValue({});
     api.keys.mockResolvedValue([]);
     screen.keyRowUnmounts = 0;
+    screen.keyDialog = null;
     root = createRoot(document.createElement('div'));
   });
 
@@ -142,10 +143,28 @@ describe('editing an OAuth client', () => {
     await render();
     await act(async () => (screen.keyRow as { onEdit: (target: unknown) => void }).onEdit(key));
 
-    await act(async () => (screen.keyDialog as { onUpdated: () => void }).onUpdated());
+    await act(async () => (screen.keyDialog as { onSaved: (saved: null) => void }).onSaved(null));
 
     expect(api.keys).toHaveBeenCalledTimes(2);
     expect(screen.keyRowUnmounts).toBe(0);
+  });
+
+  it('opens the API key dialog before the permissions arrive', async () => {
+    const key = { id: 'key-one', name: 'Key' };
+    api.clients.mockResolvedValue([]);
+    api.keys.mockResolvedValue([key]);
+    let respond!: (detail: unknown) => void;
+    api.keyDetail.mockReturnValue(new Promise((resolve) => (respond = resolve)));
+    await render();
+    const keyRow = () => screen.keyRow as { onEdit: (target: unknown) => void };
+    const keyDialog = () => screen.keyDialog as { loadingKey: boolean; apiKey: { permissionsBitmask?: string } };
+
+    await act(async () => keyRow().onEdit(key));
+    expect(keyDialog().loadingKey).toBe(true);
+
+    await act(async () => respond({ permissions_bitmask: 'AQ' }));
+    expect(keyDialog().loadingKey).toBe(false);
+    expect(keyDialog().apiKey.permissionsBitmask).toBe('AQ');
   });
 
   it.each([

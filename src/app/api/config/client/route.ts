@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 const publicEnvSchema = z.object({
   AUTH_API_URL: z.url(),
   AUTH_URL: z.url(),
-  SIGN_OUT_URL: z.url().default('https://auth.karasu256.com/sign-out'),
+  SIGN_OUT_URL: z.url().optional(),
   ROOT_APP_URL: z.url(),
   CDN_URL: z.url(),
   MC_AUTH_URL: z.url().optional(),
@@ -26,7 +26,7 @@ export function GET(): Response {
   const config: ClientConfig = clientConfigSchema.parse({
     authApiUrl: env.AUTH_API_URL,
     authUrl: env.AUTH_URL,
-    signOutUrl: env.SIGN_OUT_URL,
+    signOutUrl: env.SIGN_OUT_URL ?? new URL('/sign-out', env.AUTH_URL).toString(),
     rootAppUrl: env.ROOT_APP_URL,
     cdnUrl: env.CDN_URL,
     mcAuthUrl: env.MC_AUTH_URL,
