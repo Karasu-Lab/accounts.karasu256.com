@@ -121,6 +121,33 @@ describe('settings loading spinner', () => {
     expect(spinnerVisible(container)).toBe(false);
   });
 
+  it('keeps the page mounted when the session resolves and remounts it only for another account', async () => {
+    const mounted = vi.fn();
+    function Page() {
+      React.useEffect(() => mounted(), []);
+      return null;
+    }
+    const renderPage = () =>
+      act(async () =>
+        root.render(
+          <SettingsShell appUrl="https://app.karasu256.com/" initialUser={null} title="Developer">
+            <Page />
+          </SettingsShell>
+        )
+      );
+
+    await renderPage();
+    expect(container.querySelector('h1')?.textContent).toBe('Developer');
+
+    session.state = { data: { user: sessionUser }, isPending: false };
+    await renderPage();
+    expect(mounted).toHaveBeenCalledTimes(1);
+
+    session.state = { data: { user: { ...sessionUser, id: 'user-2' } }, isPending: false };
+    await renderPage();
+    expect(mounted).toHaveBeenCalledTimes(2);
+  });
+
   it('shows during the initial load when there is no server-resolved user', async () => {
     await render(null);
     expect(spinnerVisible(container)).toBe(true);

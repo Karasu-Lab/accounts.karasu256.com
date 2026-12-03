@@ -7,6 +7,6 @@ export function generateMetadata(): Promise<Metadata> {
   return settingsPageMetadata(settingsMeta);
 }
 
-export default function SettingsLayout({ children }: { children: React.ReactNode }) {
-  return <SettingsLayoutClient>{children}</SettingsLayoutClient>;
+export default function SettingsLayout({ children, title }: { children: React.ReactNode; title: React.ReactNode }) {
+  return <SettingsLayoutClient title={title}>{children}</SettingsLayoutClient>;
 }

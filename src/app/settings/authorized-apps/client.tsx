@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { AppWindow, ChevronRight, Unlink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button, ConfirmDialog, toast } from '@karasu-lab/ui';
@@ -9,9 +9,7 @@ import { useAuthClient } from '@/lib/auth/client';
 import { SettingsItemContainer, SettingsItemGroup, SettingsItemIconButton } from '@/components/settings/settings-item-container';
 import { AuthorizedAppInfoDialog } from '@/components/settings/authorized-app-info-dialog';
 import { useReportError } from '@/components/settings/error-context';
-import { useReportLoading } from '@/components/settings/loading-context';
-
-type ListState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; apps: AuthorizedAppSummary[] };
+import { useResource } from '@/lib/resource';
 
 const APP_ICON_BACKGROUND_COLOR = '#ea580c';
 
@@ -19,26 +17,12 @@ export function AuthorizedAppsClient() {
   const auth = useAuthClient();
   const t = useTranslations();
   const reportError = useReportError();
-  const [state, setState] = useState<ListState>({ status: 'loading' });
-  useReportLoading('authorized-apps', state.status === 'loading');
+  const { state, reload, update } = useResource<AuthorizedAppSummary[]>('authorized-apps', () => listAuthorizedApps(auth));
   const [infoApp, setInfoApp] = useState<AuthorizedAppSummary | null>(null);
   const [infoDetail, setInfoDetail] = useState<AuthorizedApp | null>(null);
   const infoTargetRef = useRef<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [pendingRevoke, setPendingRevoke] = useState<AuthorizedAppSummary | null>(null);
-
-  const reload = useCallback(async () => {
-    setState({ status: 'loading' });
-    try {
-      setState({ status: 'loaded', apps: await listAuthorizedApps(auth) });
-    } catch {
-      setState({ status: 'error' });
-    }
-  }, []);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
 
   function openInfo(app: AuthorizedAppSummary) {
     infoTargetRef.current = app.id;
@@ -68,7 +52,7 @@ export function AuthorizedAppsClient() {
     setRevokingId(pendingRevoke.id);
     try {
       await revokeAuthorizedApp(auth, pendingRevoke.id);
-      setState((prev) => (prev.status === 'loaded' ? { status: 'loaded', apps: prev.apps.filter((app) => app.id !== pendingRevoke.id) } : prev));
+      update((apps) => apps.filter((app) => app.id !== pendingRevoke.id));
       toast.success(t('authorizedApps.revoked', { name: pendingRevoke.clientName ?? pendingRevoke.clientId }), { autoClose: true });
     } catch (err) {
       reportError(err, 'authorized-apps');
@@ -86,11 +70,11 @@ export function AuthorizedAppsClient() {
             {t('authorizedApps.retry')}
           </Button>
         </div>
-      ) : state.status === 'loaded' && state.apps.length === 0 ? (
+      ) : state.status === 'loaded' && state.data.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('authorizedApps.empty')}</p>
       ) : state.status === 'loaded' ? (
         <SettingsItemGroup>
-          {state.apps.map((app) => (
+          {state.data.map((app) => (
             <SettingsItemContainer
               key={app.id}
               title={app.clientName ?? app.clientId}

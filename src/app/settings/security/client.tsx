@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { PasswordSection } from '@/components/auth/settings/password-section';
 import { PasskeyList } from '@/components/auth/passkey-list';
 import { PasskeyCreateDialog } from '@/components/auth/passkey-create-dialog';
 import { DangerZone } from '@/components/auth/settings/danger-zone';
 import { useReportError } from '@/components/settings/error-context';
-import { useReportLoading } from '@/components/settings/loading-context';
+import { useResource } from '@/lib/resource';
 import { useSettingsUser } from '@/components/settings/user-context';
 import { getSecuritySettings, type SecuritySettings } from '@/lib/api/security';
 import { useAuthClient } from '@/lib/auth/client';
@@ -21,18 +20,12 @@ export function SecurityClient() {
   const authClientHandle = useAuthClient();
   const reportError = useReportError();
   const { user } = useSettingsUser();
-  const [settings, setSettings] = useState<SecuritySettings | null>(null);
-  useReportLoading('security', settings === null);
-
-  function refresh() {
-    getSecuritySettings(authClientHandle)
-      .then(setSettings)
-      .catch((err) => reportError(err));
-  }
-
-  useEffect(() => {
-    refresh();
-  }, []);
+  const { state, reload: refresh } = useResource<SecuritySettings>(
+    'security',
+    () => getSecuritySettings(authClientHandle),
+    (err) => reportError(err)
+  );
+  const settings = state.status === 'loaded' ? state.data : null;
 
   const hasPasswordProvider = settings?.hasPassword ?? false;
 

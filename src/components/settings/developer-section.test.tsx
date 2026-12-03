@@ -8,9 +8,10 @@ import { DeveloperSection } from './developer-section';
 import type { OAuthClientDialog } from './oauth-client-dialog';
 import type { OAuthClientRow } from './oauth-client-row';
 import { StoreProvider } from '@/app/settings/developer/store-provider';
+import { ResourceProvider } from '@/lib/resource';
 
-const api = vi.hoisted(() => ({ clients: vi.fn(), info: vi.fn(), update: vi.fn(), saveInfo: vi.fn() }));
-const screen = vi.hoisted(() => ({ row: null as unknown, dialog: null as unknown }));
+const api = vi.hoisted(() => ({ clients: vi.fn(), info: vi.fn(), update: vi.fn(), saveInfo: vi.fn(), keys: vi.fn(), keyDetail: vi.fn() }));
+const screen = vi.hoisted(() => ({ row: null as unknown, dialog: null as unknown, keyRow: null as unknown, keyDialog: null as unknown, keyRowUnmounts: 0 }));
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
@@ -18,8 +19,8 @@ vi.mock('@karasu-lab/ui', () => ({ Button: () => null, ConfirmDialog: () => null
 
 vi.mock('@/lib/actions/developer', () => ({
   deleteApiKey: vi.fn(),
-  loadApiKeyDetail: vi.fn(),
-  loadApiKeys: async () => [],
+  loadApiKeyDetail: api.keyDetail,
+  loadApiKeys: api.keys,
   loadOAuthClientInfo: api.info,
   loadOAuthClients: api.clients,
   saveOAuthClientInfo: api.saveInfo,
@@ -38,8 +39,27 @@ vi.mock('@/components/settings/developer-permissions-context',() => {
 });
 vi.mock('./loading-context', () => ({ useReportLoading: () => {} }));
 vi.mock('./settings-item-container', () => ({ SettingsItemGroup: ({ children }: { children: React.ReactNode }) => children }));
-vi.mock('./api-key-row', () => ({ ApiKeyRow: () => null }));
-vi.mock('./create-api-key-dialog', () => ({ CreateApiKeyDialog: () => null }));
+vi.mock('./api-key-row', async () => {
+  const { useEffect } = await import('react');
+  return {
+    ApiKeyRow: (props: unknown) => {
+      screen.keyRow = props;
+      useEffect(
+        () => () => {
+          screen.keyRowUnmounts += 1;
+        },
+        []
+      );
+      return null;
+    },
+  };
+});
+vi.mock('./create-api-key-dialog', () => ({
+  CreateApiKeyDialog: (props: { apiKey?: unknown }) => {
+    if (props.apiKey) screen.keyDialog = props;
+    return null;
+  },
+}));
 vi.mock('./oauth-client-info-dialog', () => ({ OAuthClientInfoDialog: () => null }));
 vi.mock('./oauth-client-test-dialog', () => ({ OAuthClientTestDialog: () => null }));
 vi.mock('./rotate-secret-dialog', () => ({ RotateSecretDialog: () => null }));
@@ -79,6 +99,8 @@ describe('editing an OAuth client', () => {
     screen.row = null;
     screen.dialog = null;
     api.saveInfo.mockResolvedValue({});
+    api.keys.mockResolvedValue([]);
+    screen.keyRowUnmounts = 0;
     root = createRoot(document.createElement('div'));
   });
 
@@ -89,9 +111,11 @@ describe('editing an OAuth client', () => {
   const render = () =>
     act(async () =>
       root.render(
-        <StoreProvider>
-          <DeveloperSection />
-        </StoreProvider>
+        <ResourceProvider>
+          <StoreProvider>
+            <DeveloperSection />
+          </StoreProvider>
+        </ResourceProvider>
       )
     );
 
@@ -108,6 +132,20 @@ describe('editing an OAuth client', () => {
     await act(async () => respond({ name: 'Client', description: 'Loaded', icon_url: null, resource: null, public: true }));
     expect(dialog().loadingClient).toBe(false);
     expect(dialog().client?.description).toBe('Loaded');
+  });
+
+  it('keeps the listed API keys while reloading them', async () => {
+    const key = { id: 'key-one', name: 'Key' };
+    api.clients.mockResolvedValue([]);
+    api.keys.mockResolvedValueOnce([key]).mockReturnValue(new Promise(() => {}));
+    api.keyDetail.mockResolvedValue({ permissions_bitmask: 'AQ' });
+    await render();
+    await act(async () => (screen.keyRow as { onEdit: (target: unknown) => void }).onEdit(key));
+
+    await act(async () => (screen.keyDialog as { onUpdated: () => void }).onUpdated());
+
+    expect(api.keys).toHaveBeenCalledTimes(2);
+    expect(screen.keyRowUnmounts).toBe(0);
   });
 
   it.each([

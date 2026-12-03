@@ -1,9 +1,9 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import type { ApiKeyPermission } from '@/lib/api/developer';
 import { loadPermissionCatalog, type PermissionCatalog } from '@/lib/actions/developer';
-import { useReportLoading } from './loading-context';
+import { useResource } from '@/lib/resource';
 
 export interface DeveloperPermissions {
   scopes: string[];
@@ -17,24 +17,8 @@ const EMPTY_CATALOG: PermissionCatalog = { scopes: [], baseScopes: [], scopeUniv
 const DeveloperPermissionsContext = createContext<DeveloperPermissions | null>(null);
 
 export function DeveloperPermissionsProvider({ children }: { children: ReactNode }) {
-  const [catalog, setCatalog] = useState<PermissionCatalog>(EMPTY_CATALOG);
-  const [loading, setLoading] = useState(true);
-  useReportLoading('developer-permissions', loading);
-
-  useEffect(() => {
-    let cancelled = false;
-    loadPermissionCatalog()
-      .then((loaded) => {
-        if (!cancelled) setCatalog(loaded);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { state } = useResource<PermissionCatalog>('developer-permissions', loadPermissionCatalog);
+  const catalog = state.status === 'loaded' ? state.data : EMPTY_CATALOG;
 
   const value = useMemo<DeveloperPermissions>(
     () => ({ scopes: catalog.scopes, baseScopes: catalog.baseScopes, scopeUniverse: catalog.scopeUniverse, grantable: catalog.grantable }),

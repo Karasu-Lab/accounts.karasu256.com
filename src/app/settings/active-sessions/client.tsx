@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button, ConfirmDialog, toast } from '@karasu-lab/ui';
 import { loadActiveSessions, revokeActiveSession } from '@/lib/actions/sessions';
@@ -9,41 +9,23 @@ import { SettingsItemGroup } from '@/components/settings/settings-item-container
 import { ActiveSessionItem, useSessionProvider } from '@/components/settings/active-session-item';
 import { useSessionSource } from '@/components/session-source-provider';
 import { useReportError } from '@/components/settings/error-context';
-import { useReportLoading } from '@/components/settings/loading-context';
-
-type ListState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; sessions: ActiveSessionListItem[] };
+import { useResource } from '@/lib/resource';
 
 export function ActiveSessionsClient() {
   const t = useTranslations();
   const reportError = useReportError();
   const { sessionId: browserSessionId } = useSessionSource();
-  const [state, setState] = useState<ListState>({ status: 'loading' });
-  useReportLoading('active-sessions', state.status === 'loading');
+  const { state, reload, update } = useResource<ActiveSessionListItem[]>('active-sessions', loadActiveSessions);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [pendingRevoke, setPendingRevoke] = useState<ActiveSessionListItem | null>(null);
   const pendingProvider = useSessionProvider(pendingRevoke);
-
-  const reload = useCallback(async () => {
-    setState({ status: 'loading' });
-    try {
-      setState({ status: 'loaded', sessions: await loadActiveSessions() });
-    } catch {
-      setState({ status: 'error' });
-    }
-  }, []);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
 
   async function confirmRevoke() {
     if (!pendingRevoke || pendingRevoke.id === browserSessionId) return;
     setRevokingId(pendingRevoke.id);
     try {
       await revokeActiveSession(pendingRevoke.id);
-      setState((prev) =>
-        prev.status === 'loaded' ? { status: 'loaded', sessions: prev.sessions.filter((session) => session.id !== pendingRevoke.id) } : prev
-      );
+      update((sessions) => sessions.filter((session) => session.id !== pendingRevoke.id));
       toast.success(t('activeSessions.revoked', { name: pendingProvider.name }), { autoClose: true });
     } catch (err) {
       reportError(err, 'active-sessions');
@@ -62,11 +44,11 @@ export function ActiveSessionsClient() {
             {t('activeSessions.retry')}
           </Button>
         </div>
-      ) : state.status === 'loaded' && state.sessions.length === 0 ? (
+      ) : state.status === 'loaded' && state.data.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('activeSessions.empty')}</p>
       ) : state.status === 'loaded' ? (
         <SettingsItemGroup>
-          {state.sessions.map((session) => (
+          {state.data.map((session) => (
             <ActiveSessionItem
               key={session.id}
               session={session}

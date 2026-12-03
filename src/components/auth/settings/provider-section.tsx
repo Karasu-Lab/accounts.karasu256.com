@@ -10,7 +10,7 @@ import { useAuthClient } from '@/lib/auth/client';
 import { useSessionSource } from '@/components/session-source-provider';
 import type { ProviderProfile } from '@/lib/auth/provider-profile';
 import { SettingsItemGroup, SettingsItemIconButton } from '@/components/settings/settings-item-container';
-import { useReportLoading } from '@/components/settings/loading-context';
+import { useResource } from '@/lib/resource';
 import { LinkedSettingsItem } from '@/components/auth/settings/linked-settings-item';
 import { MinecraftVerifyDialog } from '@/components/settings/minecraft-verify-dialog';
 
@@ -43,10 +43,22 @@ export function ProviderSection({ providers, initialProfiles, profilesLoaded }: 
   const [loading, setLoading] = useState<string | null>(null);
   const [unlinkTarget, setUnlinkTarget] = useState<Provider | null>(null);
   const [minecraftVerifyOpen, setMinecraftVerifyOpen] = useState(false);
-  const [hasPasskeys, setHasPasskeys] = useState(false);
-  const [hasPasswordProvider, setHasPasswordProvider] = useState(false);
-  const [guardsLoaded, setGuardsLoaded] = useState(false);
-  useReportLoading('linking-guards', !guardsLoaded);
+  const { state: guards } = useResource('linking-guards', async () => {
+    const [passkeys, password] = await Promise.all([
+      Promise.resolve()
+        .then(() => authClient.passkey.listUserPasskeys())
+        .then(({ data }) => (data?.length ?? 0) > 0)
+        .catch(() => false),
+      Promise.resolve()
+        .then(() => authClient.listAccounts())
+        .then(({ data }) => (data ?? []).some((account) => account.providerId === 'credential'))
+        .catch(() => false),
+    ]);
+    return { passkeys, password };
+  });
+  const guardsLoaded = guards.status === 'loaded';
+  const hasPasskeys = guards.status === 'loaded' && guards.data.passkeys;
+  const hasPasswordProvider = guards.status === 'loaded' && guards.data.password;
   const handledParamsRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -66,27 +78,6 @@ export function ProviderSection({ providers, initialProfiles, profilesLoaded }: 
     }
     router.replace(pathname);
   }, [searchParams, t, router, pathname]);
-
-  useEffect(() => {
-    let cancelled = false;
-    const passkeyCheck = Promise.resolve()
-      .then(() => authClient.passkey.listUserPasskeys())
-      .then(({ data }) => (data?.length ?? 0) > 0)
-      .catch(() => false);
-    const passwordCheck = Promise.resolve()
-      .then(() => authClient.listAccounts())
-      .then(({ data }) => (data ?? []).some((account) => account.providerId === 'credential'))
-      .catch(() => false);
-    Promise.all([passkeyCheck, passwordCheck]).then(([passkeys, password]) => {
-      if (cancelled) return;
-      setHasPasskeys(passkeys);
-      setHasPasswordProvider(password);
-      setGuardsLoaded(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const linkedProviders = providers.filter((provider) => profiles[provider.id] && !provider.accountProviderId);
   const canUnlink = linkedProviders.length > 1 || hasPasskeys || hasPasswordProvider;
