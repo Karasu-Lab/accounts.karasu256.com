@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button, ConfirmDialog } from '@karasu-lab/ui';
 import { deleteApiKey, loadApiKeys, loadOAuthClients } from '@/lib/actions/developer';
 import { deleteOAuthClient, type ApiKeyCreated, type ApiKeySummary, type OAuthClientCreated, type OAuthClientSummary } from '@/lib/api/developer';
-import { useReportLoading } from './loading-context';
+import { useResource } from '@/lib/resource';
 import type { ApiKeyEditTarget } from './use-create-api-key-dialog';
 import { useAuthClient } from '@/lib/auth/client';
 import { useClientStore, useKeyStore } from '@/app/settings/developer/store-provider';
@@ -21,17 +21,14 @@ import { RotateSecretDialog } from './rotate-secret-dialog';
 
 type PendingDelete = { type: 'client'; id: string; name: string } | { type: 'key'; id: string; name: string };
 
-type ListState<T> = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; items: T[] };
-
 export function DeveloperSection() {
   const auth = useAuthClient();
   const t = useTranslations();
   const clientStore = useClientStore();
   const keyStore = useKeyStore();
 
-  const [clientsState, setClientsState] = useState<ListState<OAuthClientSummary>>({ status: 'loading' });
-  const [keysState, setKeysState] = useState<ListState<ApiKeySummary>>({ status: 'loading' });
-  useReportLoading('developer', clientsState.status === 'loading' || keysState.status === 'loading');
+  const { state: clientsState, reload: reloadClients, update: updateClients } = useResource<OAuthClientSummary[]>('developer-clients', loadOAuthClients);
+  const { state: keysState, reload: reloadKeys, update: updateKeys } = useResource<ApiKeySummary[]>('developer-keys', loadApiKeys);
   const [clientDialogOpen, setClientDialogOpen] = useState(false);
   const [editingClient, setEditingClient] = useState<OAuthClientSummary | null>(null);
   const [loadingClientId, setLoadingClientId] = useState<string | null>(null);
@@ -42,34 +39,6 @@ export function DeveloperSection() {
   const [editingKey, setEditingKey] = useState<ApiKeyEditTarget | null>(null);
   const [loadingKeyId, setLoadingKeyId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
-
-  const reloadClients = useCallback(async () => {
-    setClientsState({ status: 'loading' });
-    try {
-      const clients = await loadOAuthClients();
-      setClientsState({ status: 'loaded', items: clients });
-    } catch {
-      setClientsState({ status: 'error' });
-    }
-  }, []);
-
-  const reloadKeys = useCallback(async () => {
-    setKeysState({ status: 'loading' });
-    try {
-      const keys = await loadApiKeys();
-      setKeysState({ status: 'loaded', items: keys });
-    } catch {
-      setKeysState({ status: 'error' });
-    }
-  }, []);
-
-  useEffect(() => {
-    void reloadClients();
-  }, [reloadClients]);
-
-  useEffect(() => {
-    void reloadKeys();
-  }, [reloadKeys]);
 
   async function openEditClient(client: OAuthClientSummary) {
     setEditingClient(client);
@@ -86,14 +55,6 @@ export function DeveloperSection() {
     const loaded = await keyStore.load(target).catch(() => null);
     setLoadingKeyId((current) => (current === key.id ? null : current));
     setEditingKey((current) => (current?.summary.id === key.id ? loaded : current));
-  }
-
-  function updateClients(update: (_prev: OAuthClientSummary[]) => OAuthClientSummary[]) {
-    setClientsState((prev) => (prev.status === 'loaded' ? { status: 'loaded', items: update(prev.items) } : prev));
-  }
-
-  function updateKeys(update: (_prev: ApiKeySummary[]) => ApiKeySummary[]) {
-    setKeysState((prev) => (prev.status === 'loaded' ? { status: 'loaded', items: update(prev.items) } : prev));
   }
 
   function handleClientCreated(client: OAuthClientCreated) {
@@ -142,11 +103,11 @@ export function DeveloperSection() {
               {t('settings.developer.retry')}
             </Button>
           </div>
-        ) : clientsState.status === 'loaded' && clientsState.items.length === 0 ? (
+        ) : clientsState.status === 'loaded' && clientsState.data.length === 0 ? (
           <p className="text-sm text-muted-foreground py-2">{t('settings.developer.noClients')}</p>
         ) : clientsState.status === 'loaded' ? (
           <SettingsItemGroup>
-            {clientsState.items.map((c) => (
+            {clientsState.data.map((c) => (
               <OAuthClientRow
                 key={c.client_id}
                 client={c}
@@ -175,11 +136,11 @@ export function DeveloperSection() {
               {t('settings.developer.retry')}
             </Button>
           </div>
-        ) : keysState.status === 'loaded' && keysState.items.length === 0 ? (
+        ) : keysState.status === 'loaded' && keysState.data.length === 0 ? (
           <p className="text-sm text-muted-foreground py-2">{t('settings.developer.noKeys')}</p>
         ) : keysState.status === 'loaded' ? (
           <SettingsItemGroup>
-            {keysState.items.map((k) => (
+            {keysState.data.map((k) => (
               <ApiKeyRow
                 key={k.id}
                 apiKey={k}

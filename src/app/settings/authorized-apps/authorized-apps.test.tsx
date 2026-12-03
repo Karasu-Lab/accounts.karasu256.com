@@ -3,6 +3,7 @@ import * as React from 'react';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ResourceProvider } from '@/lib/resource';
 import { AuthorizedAppsClient } from './client';
 
 const apps = [
@@ -55,7 +56,14 @@ describe('authorized apps screen', () => {
     await act(async () => root.unmount());
   });
 
-  const render = () => act(async () => root.render(<AuthorizedAppsClient />));
+  const render = () =>
+    act(async () =>
+      root.render(
+        <ResourceProvider>
+          <AuthorizedAppsClient />
+        </ResourceProvider>
+      )
+    );
   const click = (element: Element | null) => act(async () => (element as HTMLElement).click());
   const items = () => container.querySelectorAll('[data-slot="settings-item-container"]');
   const itemButtons = () => items()[0].querySelectorAll('button');

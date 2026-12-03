@@ -23,8 +23,8 @@ function loadClientConfig(): Promise<ClientConfig> {
 
 type ClientConfigState = { status: 'loading' } | { status: 'loaded'; config: ClientConfig } | { status: 'error'; error: Error };
 
-/** Loads the client configuration and renders `children` once it has been fetched and validated. */
-export function ClientConfigProvider({ children }: { children: ReactNode }) {
+/** Loads the client configuration and renders `children` once it has been fetched and validated, `fallback` until then. */
+export function ClientConfigProvider({ children, fallback = null }: { children: ReactNode; fallback?: ReactNode }) {
   const [state, setState] = useState<ClientConfigState>({ status: 'loading' });
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export function ClientConfigProvider({ children }: { children: ReactNode }) {
   }, []);
 
   if (state.status === 'error') throw state.error;
-  if (state.status === 'loading') return null;
+  if (state.status === 'loading') return fallback;
 
   return <ClientConfigContext.Provider value={state.config}>{children}</ClientConfigContext.Provider>;
 }
