@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Button, Dialog, DialogBackdrop, DialogClose, DialogPopup, DialogPortal, DialogTitle, Input } from '@karasu-lab/ui';
+import { Button, Dialog, DialogBackdrop, DialogClose, DialogPopup, DialogPortal, DialogTitle } from '@karasu-lab/ui';
+import { CopyField } from '@/components/copy-field';
 import { rotateOAuthClientSecret } from '@/lib/api/developer';
 import { useAuthClient } from '@/lib/auth/client';
 
@@ -18,12 +19,10 @@ export function RotateSecretDialog({ open, onOpenChange, clientId, clientName }:
   const t = useTranslations();
   const [loading, setLoading] = useState(false);
   const [newSecret, setNewSecret] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   function handleClose() {
     onOpenChange(false);
     setNewSecret(null);
-    setCopied(false);
   }
 
   async function handleConfirm() {
@@ -34,12 +33,6 @@ export function RotateSecretDialog({ open, onOpenChange, clientId, clientName }:
     } finally {
       setLoading(false);
     }
-  }
-
-  async function handleCopy() {
-    if (!newSecret) return;
-    await navigator.clipboard.writeText(newSecret);
-    setCopied(true);
   }
 
   return (
@@ -68,11 +61,8 @@ export function RotateSecretDialog({ open, onOpenChange, clientId, clientName }:
           ) : (
             <>
               <p className="text-sm text-muted-foreground">{t('settings.developer.dialog.secretNotice')}</p>
-              <Input readOnly value={newSecret} className="font-mono text-xs" />
+              <CopyField value={newSecret} />
               <div className="flex justify-end gap-2">
-                <Button variant="secondary" onClick={handleCopy}>
-                  {copied ? '✓' : t('settings.developer.dialog.copySecret')}
-                </Button>
                 <Button onClick={handleClose}>{t('settings.developer.dialog.done')}</Button>
               </div>
             </>

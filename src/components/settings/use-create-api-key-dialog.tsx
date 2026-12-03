@@ -4,7 +4,8 @@ import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { KeyRound, Type } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Button, Input } from '@karasu-lab/ui';
+import { Button } from '@karasu-lab/ui';
+import { CopyField } from '@/components/copy-field';
 import type { ApiKeyFormValues } from '@/app/settings/developer/schema';
 import { decodePermissionBitmask, type ApiKeyCreated, type ApiKeyPermission, type ApiKeySummary } from '@/lib/api/developer';
 import type { Save } from '@/lib/store';
@@ -59,14 +60,12 @@ export function useCreateApiKeyDialog({ open, onOpenChange, apiKey, loadingKey =
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [createdKey, setCreatedKey] = useState<ApiKeyCreated | null>(null);
   const [loading, setLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (open) return;
     setName('');
     setSelected(new Set());
     setCreatedKey(null);
-    setCopied(false);
   }, [open]);
 
   useEffect(() => {
@@ -96,12 +95,6 @@ export function useCreateApiKeyDialog({ open, onOpenChange, apiKey, loadingKey =
     } finally {
       setLoading(false);
     }
-  }
-
-  async function handleCopy() {
-    if (!createdKey) return;
-    await navigator.clipboard.writeText(createdKey.key);
-    setCopied(true);
   }
 
   const spec: SettingsDialogSpec = {
@@ -158,11 +151,8 @@ export function useCreateApiKeyDialog({ open, onOpenChange, apiKey, loadingKey =
   const done = createdKey ? (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">{t('settings.developer.dialog.keyNotice')}</p>
-      <Input readOnly value={createdKey.key} className="font-mono text-xs" />
+      <CopyField value={createdKey.key} />
       <div className="flex justify-end gap-2">
-        <Button variant="secondary" onClick={handleCopy}>
-          {copied ? '✓' : t('settings.developer.dialog.copyKey')}
-        </Button>
         <Button onClick={() => onOpenChange(false)}>{t('settings.developer.dialog.done')}</Button>
       </div>
     </div>

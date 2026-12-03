@@ -1,0 +1,13 @@
+import type { ComponentProps } from 'react';
+import { cn } from '@/lib/utils';
+
+export function ButtonGroup({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      role="group"
+      data-slot="button-group"
+      className={cn('flex w-full items-stretch *:focus-visible:z-10 [&>*:not(:first-child)]:rounded-l-none [&>*:not(:first-child)]:border-l-0 [&>*:not(:last-child)]:rounded-r-none [&>input]:flex-1', className)}
+      {...props}
+    />
+  );
+}

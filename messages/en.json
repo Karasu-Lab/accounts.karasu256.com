@@ -128,8 +128,8 @@
         "keyName": "Key name",
         "upload": "Upload",
         "uploading": "Uploading",
-        "copySecret": "Copy secret",
-        "copyKey": "Copy API key",
+        "copy": "Copy",
+        "copied": "Copied",
         "done": "Done"
       },
       "menu": "Menu",
