@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { AlignLeft, Globe, ImagePlus, KeyRound, Link2, LockOpen, Type } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { z } from 'zod';
 import { Button, Input } from '@karasu-lab/ui';
 import {
   createOAuthClient,
@@ -18,6 +19,22 @@ import { saveOAuthClientInfo } from '@/lib/actions/developer';
 import { useAuthClient } from '@/lib/auth/client';
 import type { SettingsDialogFieldSpec, SettingsDialogSpec } from './settings-dialog';
 import { groupSectionsByOperation, usePermissionSections } from './use-permission-sections';
+
+const clientTypeSchema = z.enum(['web', 'device']);
+
+const authMethodSchema = z.enum(['none', 'client_secret_basic', 'client_secret_post', 'private_key_jwt']);
+
+const savedClientAuthSchema = z
+  .object({
+    clientType: clientTypeSchema,
+    publicClient: z.boolean(),
+    authMethod: authMethodSchema.optional(),
+  })
+  .transform(({ clientType, publicClient, authMethod }) => {
+    const isPublic = clientType === clientTypeSchema.enum.device || publicClient;
+    if (isPublic) return { isPublic, authMethod: authMethodSchema.enum.none };
+    return { isPublic, authMethod: authMethod === authMethodSchema.enum.none ? authMethodSchema.enum.client_secret_basic : authMethod };
+  });
 
 interface UseOAuthClientDialogArgs {
   open: boolean;
@@ -104,14 +121,19 @@ export function useOAuthClientDialog({ open, onOpenChange, client, onSaved, onUp
           });
       const iconUrl = iconFile ? await onUploadIcon(saved.client_id, iconFile) : (client?.icon_url ?? client?.logo_uri ?? null);
       if (iconFile && iconUrl) await updateOAuthClient(auth, saved.client_id, { logo_uri: iconUrl });
+      const { isPublic, authMethod } = savedClientAuthSchema.parse({
+        clientType,
+        publicClient,
+        authMethod: saved.token_endpoint_auth_method,
+      });
       const infoSave = await saveOAuthClientInfo(saved.client_id, {
         name: name.trim(),
         iconUrl,
         description: description.trim() || null,
         resource: client?.resource ?? null,
-        public: clientType === 'device' ? true : publicClient,
+        public: isPublic,
       });
-      const result = { ...saved, client_name: name.trim(), logo_uri: iconUrl ?? undefined, icon_url: iconUrl, description: description.trim() || null, resource: client?.resource ?? null, public: clientType === 'device' ? true : publicClient };
+      const result = { ...saved, token_endpoint_auth_method: authMethod, client_name: name.trim(), logo_uri: iconUrl ?? undefined, icon_url: iconUrl, description: description.trim() || null, resource: client?.resource ?? null, public: isPublic };
       onSaved(result);
       if (infoSave.client_secret) setCreated({ ...result, client_secret: infoSave.client_secret });
       else if (client) onOpenChange(false);
