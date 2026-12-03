@@ -17,9 +17,9 @@ function ConfiguredProviders({ children }: { children: ReactNode }) {
   );
 }
 
-export function RootProviders({ children }: { children: ReactNode }) {
+export function RootProviders({ children, fallback }: { children: ReactNode; fallback?: ReactNode }) {
   return (
-    <ClientConfigProvider>
+    <ClientConfigProvider fallback={fallback}>
       <ConfiguredProviders>{children}</ConfiguredProviders>
     </ClientConfigProvider>
   );

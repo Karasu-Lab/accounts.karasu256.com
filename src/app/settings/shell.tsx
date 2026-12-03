@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { ResourceProvider } from '@/lib/resource';
 import { EmailVerificationBanner } from '@/components/settings/email-verification-banner';
 import { HeaderAccountMenu } from '@/components/settings/header-account-menu';
+import { HeaderFrame } from '@/components/settings/header-frame';
 import { ErrorProvider, useClearError, useErrors } from '@/components/settings/error-context';
 import { LoadingProvider, useIsLoading, useIsLoadingKey } from '@/components/settings/loading-context';
 import { SettingsSessionProvider } from '@/components/settings/session-provider';
@@ -75,24 +76,27 @@ function SettingsShellChrome({ children, title }: { children: ReactNode; title?:
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center border-b border-border bg-background px-4">
-          <div
-            aria-hidden={!showBackButton}
-            className={cn(
-              'flex shrink-0 items-center overflow-hidden transition-all duration-300 ease-in-out',
-              showBackButton ? 'w-9 opacity-100' : 'pointer-events-none w-0 opacity-0'
-            )}
-          >
-            <Link
-              href="/settings"
-              aria-label={t('settings.back')}
-              tabIndex={showBackButton ? undefined : -1}
-              className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        <HeaderFrame
+          title={title}
+          leading={
+            <div
+              aria-hidden={!showBackButton}
+              className={cn(
+                'flex shrink-0 items-center overflow-hidden transition-all duration-300 ease-in-out',
+                showBackButton ? 'w-9 opacity-100' : 'pointer-events-none w-0 opacity-0'
+              )}
             >
-              <ChevronLeft className="size-5" />
-            </Link>
-          </div>
-          <h1 className="truncate text-base font-semibold">{title}</h1>
+              <Link
+                href="/settings"
+                aria-label={t('settings.back')}
+                tabIndex={showBackButton ? undefined : -1}
+                className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <ChevronLeft className="size-5" />
+              </Link>
+            </div>
+          }
+        >
           {isLoading && !signingOut && <Spinner className="ml-2 size-4 shrink-0" />}
           <div className="ml-auto flex shrink-0 items-center pl-4">
             <HeaderAccountMenu
@@ -106,7 +110,7 @@ function SettingsShellChrome({ children, title }: { children: ReactNode; title?:
               onRemoveAccount={onRemoveAccount}
             />
           </div>
-        </header>
+        </HeaderFrame>
         {userContext.ready && !userContext.user.emailVerified && <EmailVerificationBanner />}
         <main className="relative min-h-0 flex-1 overflow-auto px-6 py-8 lg:px-10">
           <UserContext.Provider key={accountGeneration} value={userContext}>

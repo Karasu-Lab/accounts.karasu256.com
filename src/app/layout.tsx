@@ -5,7 +5,6 @@ import './globals.css';
 import { geistSans, geistMono, notoSansJP } from '@karasu-lab/ui/fonts';
 import { defaultLocale } from '@/i18n/locales';
 import { LocaleProvider } from '@/components/locale-provider';
-import { RootProviders } from '@/components/root-providers';
 import jaMessages from '../../messages/ja.json';
 
 config.autoAddCss = false;
@@ -44,9 +43,7 @@ export default function RootLayout({
   return (
     <html lang={defaultLocale} className={`${geistSans.variable} ${geistMono.variable} ${notoSansJP.variable} h-full`}>
       <body className="min-h-full flex flex-col bg-background text-foreground antialiased">
-        <LocaleProvider>
-          <RootProviders>{children}</RootProviders>
-        </LocaleProvider>
+        <LocaleProvider>{children}</LocaleProvider>
       </body>
     </html>
   );

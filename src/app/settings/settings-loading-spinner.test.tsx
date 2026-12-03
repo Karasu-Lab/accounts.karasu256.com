@@ -130,7 +130,7 @@ describe('settings loading spinner', () => {
     const renderPage = () =>
       act(async () =>
         root.render(
-          <SettingsShell appUrl="https://app.karasu256.com/" initialUser={null} title="Developer">
+          <SettingsShell appUrl="https://app.karasu256.com/" initialUser={null} title={<h1>Developer</h1>}>
             <Page />
           </SettingsShell>
         )
