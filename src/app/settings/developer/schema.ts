@@ -19,6 +19,13 @@ export const oauthClientFormSchema = z.object({
 
 export type OAuthClientFormValues = z.input<typeof oauthClientFormSchema>;
 
+export const apiKeyFormSchema = z.object({
+  name: z.string().trim(),
+  permissionIds: z.array(z.string()),
+});
+
+export type ApiKeyFormValues = z.input<typeof apiKeyFormSchema>;
+
 export const savedClientAuthSchema = z
   .object({
     clientType: clientTypeSchema,
