@@ -16,11 +16,10 @@ interface OAuthClientRowProps {
   onRotateSecret: (_client: OAuthClientSummary) => void;
   hasItemAbove?: boolean;
   hasItemBelow?: boolean;
+  iconBackgroundColor?: string;
 }
 
-const DEVELOPER_ICON_BACKGROUND_COLOR = '#475569';
-
-export function OAuthClientRow({ client, onSelect, onTest, onEdit, onDelete, onRotateSecret, hasItemAbove, hasItemBelow }: OAuthClientRowProps) {
+export function OAuthClientRow({ client, onSelect, onTest, onEdit, onDelete, onRotateSecret, hasItemAbove, hasItemBelow, iconBackgroundColor = '#475569' }: OAuthClientRowProps) {
   const t = useTranslations();
   const reportError = useReportError();
   const TypeIcon = oauthClientType(client) === 'device' ? Smartphone : Globe;
@@ -43,7 +42,7 @@ export function OAuthClientRow({ client, onSelect, onTest, onEdit, onDelete, onR
       icon={TypeIcon}
       iconImageSrc={iconImageSrc}
       iconBadge={iconImageSrc ? <TypeIcon className="size-2.5 text-foreground" /> : undefined}
-      iconBackgroundColor={DEVELOPER_ICON_BACKGROUND_COLOR}
+      iconBackgroundColor={iconBackgroundColor}
       onClick={() => onSelect(client)}
       hasItemAbove={hasItemAbove}
       hasItemBelow={hasItemBelow}

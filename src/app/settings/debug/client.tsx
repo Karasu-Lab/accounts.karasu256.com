@@ -9,11 +9,10 @@ import { SwitchSettingsItem } from '@/components/settings/switch-settings-item';
 
 interface DebugClientProps {
   apiMeta: ApiMeta | null;
+  iconBackgroundColor?: string;
 }
 
-const DEBUG_ICON_BACKGROUND_COLOR = '#dc2626';
-
-export function DebugClient({ apiMeta }: DebugClientProps) {
+export function DebugClient({ apiMeta, iconBackgroundColor = '#dc2626' }: DebugClientProps) {
   const t = useTranslations();
   const flags = useAppFlags();
 
@@ -27,13 +26,13 @@ export function DebugClient({ apiMeta }: DebugClientProps) {
           <SettingsItemGroup>
             <SettingsItemContainer
               icon={Globe}
-              iconBackgroundColor={DEBUG_ICON_BACKGROUND_COLOR}
+              iconBackgroundColor={iconBackgroundColor}
               title={t('debug.api.host')}
               description={apiMeta.apiUrl}
             />
             <SettingsItemContainer
               icon={GitBranch}
-              iconBackgroundColor={DEBUG_ICON_BACKGROUND_COLOR}
+              iconBackgroundColor={iconBackgroundColor}
               title={t('debug.api.branch')}
               description={apiMeta.gitBranch}
             />
@@ -48,7 +47,7 @@ export function DebugClient({ apiMeta }: DebugClientProps) {
         ) : (
           <SettingsItemGroup>
             {Object.entries(flags).map(([name, value]) => (
-              <SwitchSettingsItem key={name} icon={Flag} iconBackgroundColor={DEBUG_ICON_BACKGROUND_COLOR} title={name} checked={Boolean(value)} />
+              <SwitchSettingsItem key={name} icon={Flag} iconBackgroundColor={iconBackgroundColor} title={name} checked={Boolean(value)} />
             ))}
           </SettingsItemGroup>
         )}

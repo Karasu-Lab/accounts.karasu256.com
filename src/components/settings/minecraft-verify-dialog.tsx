@@ -10,15 +10,14 @@ import { loadMinecraftServerAddress } from '@/lib/actions/minecraft';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { LoadingButton } from '@/components/ui/loading-button';
 
-const CODE_LENGTH = 6;
-
 export interface MinecraftVerifyDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onVerified: () => void | Promise<void>;
+  codeLength?: number;
 }
 
-export function MinecraftVerifyDialog({ open, onOpenChange, onVerified }: MinecraftVerifyDialogProps) {
+export function MinecraftVerifyDialog({ open, onOpenChange, onVerified, codeLength = 6 }: MinecraftVerifyDialogProps) {
   const t = useTranslations('connections.minecraftVerify');
   const config = useClientConfig();
   const [code, setCode] = useState('');
@@ -101,13 +100,13 @@ export function MinecraftVerifyDialog({ open, onOpenChange, onVerified }: Minecr
                 value={code}
                 onChange={(value) => setCode(value.toUpperCase())}
                 disabled={verifying}
-                maxLength={CODE_LENGTH}
+                maxLength={codeLength}
                 pattern={REGEXP_ONLY_DIGITS_AND_CHARS}
                 containerClassName="justify-center"
                 autoFocus
               >
                 <InputOTPGroup>
-                  {Array.from({ length: CODE_LENGTH }, (_, index) => (
+                  {Array.from({ length: codeLength }, (_, index) => (
                     <InputOTPSlot key={index} index={index} />
                   ))}
                 </InputOTPGroup>
@@ -117,7 +116,7 @@ export function MinecraftVerifyDialog({ open, onOpenChange, onVerified }: Minecr
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={verifying}>
                 {t('cancel')}
               </Button>
-              <LoadingButton type="submit" loading={verifying} disabled={verifying || code.length !== CODE_LENGTH}>
+              <LoadingButton type="submit" loading={verifying} disabled={verifying || code.length !== codeLength}>
                 {t('verify')}
               </LoadingButton>
             </div>
