@@ -4,44 +4,26 @@ import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { AlignLeft, Globe, ImagePlus, KeyRound, Link2, LockOpen, Type } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { z } from 'zod';
 import { Button, Input } from '@karasu-lab/ui';
 import {
-  createOAuthClient,
   oauthClientIsPublic,
   oauthClientType,
-  updateOAuthClient,
   type OAuthClientCreated,
   type OAuthClientSummary,
   type OAuthClientType,
 } from '@/lib/api/developer';
-import { saveOAuthClientInfo } from '@/lib/actions/developer';
-import { useAuthClient } from '@/lib/auth/client';
+import type { OAuthClientFormValues } from '@/app/settings/developer/schema';
+import type { Save } from '@/lib/store';
 import type { SettingsDialogFieldSpec, SettingsDialogSpec } from './settings-dialog';
 import { groupSectionsByOperation, usePermissionSections } from './use-permission-sections';
-
-const clientTypeSchema = z.enum(['web', 'device']);
-
-const authMethodSchema = z.enum(['none', 'client_secret_basic', 'client_secret_post', 'private_key_jwt']);
-
-const savedClientAuthSchema = z
-  .object({
-    clientType: clientTypeSchema,
-    publicClient: z.boolean(),
-    authMethod: authMethodSchema.optional(),
-  })
-  .transform(({ clientType, publicClient, authMethod }) => {
-    const isPublic = clientType === clientTypeSchema.enum.device || publicClient;
-    if (isPublic) return { isPublic, authMethod: authMethodSchema.enum.none };
-    return { isPublic, authMethod: authMethod === authMethodSchema.enum.none ? authMethodSchema.enum.client_secret_basic : authMethod };
-  });
 
 interface UseOAuthClientDialogArgs {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   client?: OAuthClientSummary;
+  loadingClient?: boolean;
+  onSave: Save<OAuthClientSummary, OAuthClientFormValues, OAuthClientCreated>;
   onSaved: (client: OAuthClientCreated) => void;
-  onUploadIcon: (clientId: string, file: File) => Promise<string>;
 }
 
 function parseUris(text: string): string[] {
@@ -51,11 +33,10 @@ function parseUris(text: string): string[] {
     .filter(Boolean);
 }
 
-export function useOAuthClientDialog({ open, onOpenChange, client, onSaved, onUploadIcon }: UseOAuthClientDialogArgs): {
+export function useOAuthClientDialog({ open, onOpenChange, client, loadingClient = false, onSave, onSaved }: UseOAuthClientDialogArgs): {
   spec: SettingsDialogSpec;
   done?: React.ReactNode;
 } {
-  const auth = useAuthClient();
   const t = useTranslations();
   const { sections, baseScopes } = usePermissionSections();
 
@@ -77,13 +58,16 @@ export function useOAuthClientDialog({ open, onOpenChange, client, onSaved, onUp
     setDescription(client?.description ?? '');
     setClientType(client ? oauthClientType(client) : 'web');
     setPublicClient(client ? oauthClientIsPublic(client) : false);
-    setRedirectUrisText(client?.redirect_uris.join('\n') ?? '');
     setIconFile(null);
     setIconPreview(client?.icon_url ?? client?.logo_uri ?? '');
     setScopes(new Set(client?.scope?.split(' ').filter(Boolean) ?? []));
     setCreated(null);
     setCopied(false);
   }, [open, client]);
+
+  useEffect(() => {
+    if (open) setRedirectUrisText(client?.redirect_uris.join('\n') ?? '');
+  }, [open, client?.client_id]);
 
   function toggleScope(scope: string) {
     setScopes((prev) => {
@@ -104,39 +88,10 @@ export function useOAuthClientDialog({ open, onOpenChange, client, onSaved, onUp
     if (clientType === 'web' && uris.length === 0) return;
     setLoading(true);
     try {
-      const saved = client
-        ? await updateOAuthClient(auth, client.client_id, {
-            client_name: name.trim(),
-            ...(clientType === 'web'
-              ? { redirect_uris: uris, token_endpoint_auth_method: publicClient ? 'none' : 'client_secret_basic' }
-              : {}),
-            scope: [...scopes].join(' '),
-          })
-        : await createOAuthClient(auth, {
-            client_name: name.trim(),
-            redirect_uris: uris,
-            scope: [...scopes].join(' '),
-            type: clientType,
-            publicClient,
-          });
-      const iconUrl = iconFile ? await onUploadIcon(saved.client_id, iconFile) : (client?.icon_url ?? client?.logo_uri ?? null);
-      if (iconFile && iconUrl) await updateOAuthClient(auth, saved.client_id, { logo_uri: iconUrl });
-      const { isPublic, authMethod } = savedClientAuthSchema.parse({
-        clientType,
-        publicClient,
-        authMethod: saved.token_endpoint_auth_method,
-      });
-      const infoSave = await saveOAuthClientInfo(saved.client_id, {
-        name: name.trim(),
-        iconUrl,
-        description: description.trim() || null,
-        resource: client?.resource ?? null,
-        public: isPublic,
-      });
-      const result = { ...saved, token_endpoint_auth_method: authMethod, client_name: name.trim(), logo_uri: iconUrl ?? undefined, icon_url: iconUrl, description: description.trim() || null, resource: client?.resource ?? null, public: isPublic };
-      onSaved(result);
-      if (infoSave.client_secret) setCreated({ ...result, client_secret: infoSave.client_secret });
-      else if (client) onOpenChange(false);
+      const result = await onSave({ name, description, clientType, publicClient, redirectUris: uris, iconFile, scopes: [...scopes] }, client);
+      const { client_secret: _secret, ...summary } = result;
+      onSaved(summary);
+      if (client && !result.client_secret) onOpenChange(false);
       else setCreated(result);
     } finally {
       setLoading(false);
@@ -204,7 +159,7 @@ export function useOAuthClientDialog({ open, onOpenChange, client, onSaved, onUp
     title: t(client ? 'settings.developer.editClient' : 'settings.developer.createClient'),
     running: loading,
     primaryLabel: t(client ? 'settings.developer.dialog.save' : 'settings.developer.dialog.create'),
-    primaryDisabled: !name.trim() || (clientType === 'web' && uris.length === 0),
+    primaryDisabled: loadingClient || !name.trim() || (clientType === 'web' && uris.length === 0),
     onPrimary: handlePrimary,
     cancelLabel: t('settings.developer.dialog.cancel'),
     editorSaveLabel: t('settings.developer.dialog.save'),
@@ -294,6 +249,14 @@ export function useOAuthClientDialog({ open, onOpenChange, client, onSaved, onUp
       },
     ],
   };
+
+  if (loadingClient) {
+    const fromList = new Set(['clientType', 'callbackUris']);
+    spec.sections = spec.sections.map((section) => ({
+      ...section,
+      fields: section.fields.map((field) => (fromList.has(field.key) ? field : { ...field, skeleton: true })),
+    }));
+  }
 
   const done =
     created === null
