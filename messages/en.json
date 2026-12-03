@@ -45,6 +45,9 @@
     "title": "Passkeys",
     "none": "No passkeys registered.",
     "remove": "Remove passkey",
+    "test": "Test passkey",
+    "testSucceeded": "The passkey was verified.",
+    "testFailed": "The passkey could not be verified.",
     "removeConfirm": {
       "title": "Remove passkey?",
       "description": "This will remove \"{name}\". This action cannot be undone.",

@@ -45,6 +45,9 @@
     "title": "通行密钥",
     "none": "尚未注册通行密钥。",
     "remove": "删除通行密钥",
+    "test": "测试通行密钥",
+    "testSucceeded": "通行密钥验证成功。",
+    "testFailed": "无法验证通行密钥。",
     "removeConfirm": {
       "title": "删除通行密钥？",
       "description": "将删除「{name}」。此操作无法撤销。",
