@@ -4,20 +4,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button, ConfirmDialog } from '@karasu-lab/ui';
-import { deleteApiKey, loadApiKeyDetail, loadApiKeys, loadOAuthClientInfo, loadOAuthClients } from '@/lib/actions/developer';
-import {
-  decodePermissionBitmask,
-  deleteOAuthClient,
-  type ApiKeyCreated,
-  type ApiKeySummary,
-  type OAuthClientCreated,
-  type OAuthClientSummary,
-} from '@/lib/api/developer';
-import { useDeveloperPermissions } from './developer-permissions-context';
+import { deleteApiKey, loadApiKeyDetail, loadApiKeys, loadOAuthClients } from '@/lib/actions/developer';
+import { deleteOAuthClient, type ApiKeyCreated, type ApiKeySummary, type OAuthClientCreated, type OAuthClientSummary } from '@/lib/api/developer';
 import { useReportLoading } from './loading-context';
 import type { ApiKeyEditTarget } from './use-create-api-key-dialog';
 import { useAuthClient } from '@/lib/auth/client';
-import { uploadOAuthClientIcon } from '@/lib/avatar/oauth-client-icon-upload';
+import { useStore } from '@/app/settings/developer/store-provider';
 import { ApiKeyRow } from './api-key-row';
 import { OAuthClientRow } from './oauth-client-row';
 import { SettingsItemGroup } from './settings-item-container';
@@ -34,13 +26,14 @@ type ListState<T> = { status: 'loading' } | { status: 'error' } | { status: 'loa
 export function DeveloperSection() {
   const auth = useAuthClient();
   const t = useTranslations();
-  const { scopeUniverse } = useDeveloperPermissions();
+  const store = useStore();
 
   const [clientsState, setClientsState] = useState<ListState<OAuthClientSummary>>({ status: 'loading' });
   const [keysState, setKeysState] = useState<ListState<ApiKeySummary>>({ status: 'loading' });
   useReportLoading('developer', clientsState.status === 'loading' || keysState.status === 'loading');
   const [clientDialogOpen, setClientDialogOpen] = useState(false);
   const [editingClient, setEditingClient] = useState<OAuthClientSummary | null>(null);
+  const [loadingClientId, setLoadingClientId] = useState<string | null>(null);
   const [infoClient, setInfoClient] = useState<OAuthClientSummary | null>(null);
   const [testingClient, setTestingClient] = useState<OAuthClientSummary | null>(null);
   const [rotatingClient, setRotatingClient] = useState<OAuthClientSummary | null>(null);
@@ -77,20 +70,11 @@ export function DeveloperSection() {
   }, [reloadKeys]);
 
   async function openEditClient(client: OAuthClientSummary) {
-    const info = await loadOAuthClientInfo(client.client_id).catch(() => null);
-    if (!info) {
-      setEditingClient(client);
-      return;
-    }
-    setEditingClient({
-      ...client,
-      client_name: info.name,
-      icon_url: info.icon_url,
-      description: info.description,
-      resource: info.resource,
-      public: info.public,
-      scope: info.scope_bitmask ? decodePermissionBitmask(scopeUniverse, info.scope_bitmask).join(' ') : client.scope,
-    });
+    setEditingClient(client);
+    setLoadingClientId(client.client_id);
+    const loaded = await store.load(client);
+    setLoadingClientId((current) => (current === client.client_id ? null : current));
+    setEditingClient((current) => (current?.client_id === client.client_id ? loaded : current));
   }
 
   async function openEditKey(key: ApiKeySummary) {
@@ -204,8 +188,8 @@ export function DeveloperSection() {
       <OAuthClientDialog
         open={clientDialogOpen}
         onOpenChange={setClientDialogOpen}
+        onSave={store.save}
         onSaved={handleClientCreated}
-        onUploadIcon={uploadOAuthClientIcon}
       />
       {infoClient && (
         <OAuthClientInfoDialog
@@ -232,8 +216,9 @@ export function DeveloperSection() {
             if (!open) setEditingClient(null);
           }}
           client={editingClient}
+          loadingClient={loadingClientId === editingClient.client_id}
+          onSave={store.save}
           onSaved={handleClientUpdated}
-          onUploadIcon={uploadOAuthClientIcon}
         />
       )}
       <CreateApiKeyDialog open={keyDialogOpen} onOpenChange={setKeyDialogOpen} onCreated={handleKeyCreated} />
