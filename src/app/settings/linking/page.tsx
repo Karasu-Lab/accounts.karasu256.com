@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { getTranslations } from 'next-intl/server';
 import { fetchOAuthProviders } from '@/lib/api/oauth-providers';
+import { settingsPageMetadata } from '@/lib/settings-page-metadata';
+import { linkingMeta } from './meta';
 import { ProviderSectionClient } from './provider-section-client';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t('connections.title') };
+export function generateMetadata(): Promise<Metadata> {
+  return settingsPageMetadata(linkingMeta);
 }
 
 export default async function LinkingPage() {

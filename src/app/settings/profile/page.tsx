@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
 import { ProfileSection } from '@/components/auth/settings/profile-section';
+import { settingsPageMetadata } from '@/lib/settings-page-metadata';
+import { profileMeta } from './meta';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t('profile.title') };
+export function generateMetadata(): Promise<Metadata> {
+  return settingsPageMetadata(profileMeta);
 }
 
 export default function ProfilePage() {

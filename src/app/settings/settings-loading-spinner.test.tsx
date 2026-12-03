@@ -1,28 +1,4 @@
-/**
- * @vitest-environment jsdom
- *
- * The settings screens' client-side loading presentation.
- *
- * Loading is managed through the common loading interface: providers
- * and screens report their loading under their own keys, and the
- * shell presents the aggregate as a spinner next to the header title.
- * The content itself always renders — loading never swaps it
- * for a skeleton.
- *
- * The contract pinned down here, for the session provider's reporting:
- *
- * 1. On the first load, with a server-resolved user already rendering
- *    the account, no spinner shows while the client session is still
- *    resolving — the server render already covers that wait.
- * 2. Once the session has resolved, any later pending period (a
- *    refetch during a client-side transition, such as switching
- *    accounts) shows the spinner, and it hides when the refetch
- *    finishes.
- * 3. Without a server-resolved user, the spinner shows during the
- *    initial load.
- * 4. In every state the page content is rendered; there is no
- *    skeleton stand-in for it.
- */
+// @vitest-environment jsdom
 import * as React from 'react';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -45,7 +21,11 @@ vi.mock('next/navigation', () => ({
   useRouter: () => routerStub,
 }));
 
-vi.mock('@/lib/client-config', () => ({
+vi.mock('@/lib/actions/settings-pages', () => ({
+  loadSettingsPages: async () => [],
+}));
+
+vi.mock('@/lib/client-config',() => ({
   useClientConfig: () => ({
     authApiUrl: 'https://api-auth.karasu256.com',
     authUrl: 'https://auth.karasu256.com',
@@ -127,19 +107,15 @@ describe('settings loading spinner', () => {
     expect(spinnerVisible(container)).toBe(false);
     expect(container.querySelector('[data-testid="page-content"]')).not.toBeNull();
 
-    /* The client session resolves and takes over. */
     session.state = { data: { user: sessionUser }, isPending: false };
     await render(sessionUser);
     expect(spinnerVisible(container)).toBe(false);
 
-    /* A client-side transition refetches the session (account switch,
-       add-account completion): the spinner must show while it is in flight. */
     session.state = { data: { user: sessionUser }, isPending: true };
     await render(sessionUser);
     expect(spinnerVisible(container)).toBe(true);
     expect(container.querySelector('[data-testid="page-content"]')).not.toBeNull();
 
-    /* The refetch finishes: the spinner hides again. */
     session.state = { data: { user: sessionUser }, isPending: false };
     await render(sessionUser);
     expect(spinnerVisible(container)).toBe(false);

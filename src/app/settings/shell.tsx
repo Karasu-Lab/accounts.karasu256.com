@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronLeft } from 'lucide-react';
@@ -13,6 +13,7 @@ import { ErrorProvider, useClearError, useErrors } from '@/components/settings/e
 import { LoadingProvider, useIsLoading, useIsLoadingKey } from '@/components/settings/loading-context';
 import { SettingsSessionProvider } from '@/components/settings/session-provider';
 import { useSettingsMenu } from '@/components/settings/settings-menu-context';
+import { SettingsPagesProvider, useSettingsPages } from '@/components/settings/settings-pages-context';
 import { UserContext, useSettingsUser } from '@/components/settings/user-context';
 import type { SessionUser } from '@/lib/session-user';
 
@@ -27,7 +28,9 @@ export function SettingsShell({ children, appUrl, initialUser }: SettingsShellPr
     <LoadingProvider>
       <ErrorProvider>
         <SettingsSessionProvider initialUser={initialUser} appUrl={appUrl}>
-          <SettingsShellChrome>{children}</SettingsShellChrome>
+          <SettingsPagesProvider>
+            <SettingsShellChrome>{children}</SettingsShellChrome>
+          </SettingsPagesProvider>
         </SettingsSessionProvider>
       </ErrorProvider>
     </LoadingProvider>
@@ -48,17 +51,9 @@ function SettingsShellChrome({ children }: { children: ReactNode }) {
   const isMenuPage = pathname === '/settings';
   const showBackButton = !isMenuPage;
 
-  const pageTitle = useMemo(() => {
-    const titleByPrefix: [string, string][] = [
-      ['/settings/profile', t('profile.title')],
-      ['/settings/security', t('security.title')],
-      ['/settings/linking', t('connections.title')],
-      ['/settings/authorized-apps', t('authorizedApps.title')],
-      ['/settings/developer', t('settings.developer.title')],
-      ['/settings/debug', t('debug.title')],
-    ];
-    return titleByPrefix.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? t('settings.title');
-  }, [pathname, t]);
+  const pages = useSettingsPages();
+  const currentPage =
+    pages.find((page) => page.group !== 'root' && pathname.startsWith(page.href)) ?? pages.find((page) => page.group === 'root');
 
   const headerUser = userContext.ready
     ? {
@@ -89,7 +84,7 @@ function SettingsShellChrome({ children }: { children: ReactNode }) {
               <ChevronLeft className="size-5" />
             </Link>
           </div>
-          <h1 className="truncate text-base font-semibold">{pageTitle}</h1>
+          <h1 className="truncate text-base font-semibold">{currentPage?.title}</h1>
           {isLoading && !signingOut && <Spinner className="ml-2 size-4 shrink-0" />}
           <div className="ml-auto flex shrink-0 items-center pl-4">
             <HeaderAccountMenu

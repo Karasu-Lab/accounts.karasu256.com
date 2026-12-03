@@ -1,19 +1,4 @@
-/**
- * @vitest-environment jsdom
- *
- * The settings menu's descriptions. The contract pinned down here:
- *
- * 1. An item carries a description only when its name alone does not
- *    convey what it is: of the menu's section and action items, only
- *    the debug item keeps one (what it holds — diagnostic information —
- *    is not clear from its name alone). Items like sign-out and
- *    security render with no description at all; a text that merely
- *    restates the item ("サインアウトします" under サインアウト) never
- *    appears.
- * 2. Descriptions that carry information stay: the profile item shows
- *    the account's email address. (Other accounts are listed in the
- *    header account menu, not here.)
- */
+// @vitest-environment jsdom
 import * as React from 'react';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -21,11 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ja from '../../../messages/ja.json';
 import { SettingsMenu } from './settings-menu';
 import { SettingsMenuContext } from './settings-menu-context';
+import { SettingsPagesProvider } from './settings-pages-context';
 import { UserContext } from './user-context';
 
-// jsdom has no ResizeObserver; the item container's auto-fitting text
-// observes its parent with one. A no-op stub suffices: these tests
-// assert text content, not fitted font sizes.
 class ResizeObserverStub {
   observe() {}
   unobserve() {}
@@ -33,7 +16,8 @@ class ResizeObserverStub {
 }
 vi.stubGlobal('ResizeObserver', ResizeObserverStub);
 
-function resolveMessage(key: string): string {  let node: unknown = ja;
+function resolveMessage(key: string): string {
+  let node: unknown = ja;
   for (const part of key.split('.')) {
     if (node === null || typeof node !== 'object') return key;
     node = (node as Record<string, unknown>)[part];
@@ -45,7 +29,11 @@ vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => resolveMessage(key),
 }));
 
-vi.mock('next/navigation', () => ({
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () => (key: string) => resolveMessage(key),
+}));
+
+vi.mock('next/navigation',() => ({
   usePathname: () => '/settings',
 }));
 
@@ -79,7 +67,9 @@ beforeEach(async () => {
     root.render(
       <UserContext.Provider value={userValue}>
         <SettingsMenuContext.Provider value={menuValue as never}>
-          <SettingsMenu />
+          <SettingsPagesProvider>
+            <SettingsMenu />
+          </SettingsPagesProvider>
         </SettingsMenuContext.Provider>
       </UserContext.Provider>,
     );
@@ -106,8 +96,7 @@ describe('settings menu descriptions', () => {
     for (const text of ['アカウントを保護します', '外部アカウントを連携します', '認可したアプリを管理します', '開発者向けツールを管理します', 'karasu256.com へ移動します', 'サインアウトします']) {
       expect(container.textContent).not.toContain(text);
     }
-    // The items themselves are all still there, title only.
-    for (const title of ['セキュリティ', 'アカウント連携', '認可したアプリ', '有効なセッション', 'デベロッパー', 'karasu256.comへ戻る', 'サインアウト']) {
+    for (const title of ['セキュリティ', 'アカウント連携', '認可したアプリ', '有効なセッション', '開発者向けオプション', 'karasu256.comへ戻る', 'サインアウト']) {
       expect(itemByTitle(title)).toBeTruthy();
     }
   });

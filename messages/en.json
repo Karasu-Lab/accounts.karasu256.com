@@ -65,14 +65,6 @@
   },
   "settings": {
     "title": "Account settings",
-    "sections": {
-      "security": "Security",
-      "connections": "Connections",
-      "authorizedApps": "Authorized apps",
-      "activeSessions": "Active sessions",
-      "debug": "Debug",
-      "developer": "Developer"
-    },
     "menu": {
       "descriptions": {
         "debug": "Show diagnostic information"

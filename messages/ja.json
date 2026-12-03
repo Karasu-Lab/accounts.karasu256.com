@@ -65,14 +65,6 @@
   },
   "settings": {
     "title": "アカウント設定",
-    "sections": {
-      "security": "セキュリティ",
-      "connections": "アカウント連携",
-      "authorizedApps": "認可したアプリ",
-      "activeSessions": "有効なセッション",
-      "debug": "デバッグ",
-      "developer": "デベロッパー"
-    },
     "menu": {
       "descriptions": {
         "debug": "診断情報を表示します"
@@ -91,7 +83,7 @@
       "continueToSignIn": "サインインへ進む"
     },
     "developer": {
-      "title": "デベロッパー設定",
+      "title": "開発者向けオプション",
       "oauthClients": "OAuth クライアント",
       "apiKeys": "API キー",
       "createClient": "OAuth クライアントを作成",

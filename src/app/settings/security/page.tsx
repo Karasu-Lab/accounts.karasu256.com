@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { settingsPageMetadata } from '@/lib/settings-page-metadata';
 import { SecurityClient } from './client';
+import { securityMeta } from './meta';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t('security.title') };
+export function generateMetadata(): Promise<Metadata> {
+  return settingsPageMetadata(securityMeta);
 }
 
 export default function SecurityPage() {

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { settingsPageMetadata } from '@/lib/settings-page-metadata';
 import { SettingsLayoutClient } from './layout-client';
+import { settingsMeta } from './meta';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t('settings.title') };
+export function generateMetadata(): Promise<Metadata> {
+  return settingsPageMetadata(settingsMeta);
 }
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {

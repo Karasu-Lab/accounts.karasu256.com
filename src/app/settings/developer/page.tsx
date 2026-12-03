@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
 import { DeveloperSection } from '@/components/settings/developer-section';
+import { settingsPageMetadata } from '@/lib/settings-page-metadata';
+import { developerMeta } from './meta';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations();
-  return { title: t('settings.developer.title') };
+export function generateMetadata(): Promise<Metadata> {
+  return settingsPageMetadata(developerMeta);
 }
 
 export default function DeveloperPage() {
