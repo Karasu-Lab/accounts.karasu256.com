@@ -4,6 +4,7 @@ import { Copy, Globe, KeyRound, MoreHorizontal, Pencil, Play, Smartphone, Trash2
 import { useTranslations } from 'next-intl';
 import { Button, DropdownMenu, DropdownMenuItem, DropdownMenuPopup, DropdownMenuPortal, DropdownMenuPositioner, DropdownMenuSeparator, DropdownMenuTrigger, toast } from '@karasu-lab/ui';
 import { oauthClientIsPublic, oauthClientType, type OAuthClientSummary } from '@/lib/api/developer';
+import { useClipboard } from '@/lib/clipboard';
 import { SettingsItemContainer } from './settings-item-container';
 import { useReportError } from './error-context';
 
@@ -22,12 +23,13 @@ interface OAuthClientRowProps {
 export function OAuthClientRow({ client, onSelect, onTest, onEdit, onDelete, onRotateSecret, hasItemAbove, hasItemBelow, iconBackgroundColor = '#475569' }: OAuthClientRowProps) {
   const t = useTranslations();
   const reportError = useReportError();
+  const { copy } = useClipboard();
   const TypeIcon = oauthClientType(client) === 'device' ? Smartphone : Globe;
   const iconImageSrc = client.icon_url ?? client.logo_uri ?? undefined;
 
   async function handleCopyClientId() {
     try {
-      await navigator.clipboard.writeText(client.client_id);
+      await copy(client.client_id);
       toast.success(t('settings.developer.clientIdCopied'));
     } catch (err) {
       reportError(err);

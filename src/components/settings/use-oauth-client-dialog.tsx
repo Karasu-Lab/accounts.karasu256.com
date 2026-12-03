@@ -4,7 +4,8 @@ import * as React from 'react';
 import { useEffect, useState } from 'react';
 import { AlignLeft, Globe, ImagePlus, KeyRound, Link2, LockOpen, Type } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Button, Input } from '@karasu-lab/ui';
+import { Button } from '@karasu-lab/ui';
+import { CopyField } from '@/components/copy-field';
 import {
   oauthClientIsPublic,
   oauthClientType,
@@ -50,7 +51,6 @@ export function useOAuthClientDialog({ open, onOpenChange, client, loadingClient
   const [scopes, setScopes] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [created, setCreated] = useState<OAuthClientCreated | null>(null);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -62,7 +62,6 @@ export function useOAuthClientDialog({ open, onOpenChange, client, loadingClient
     setIconPreview(client?.icon_url ?? client?.logo_uri ?? '');
     setScopes(new Set(client?.scope?.split(' ').filter(Boolean) ?? []));
     setCreated(null);
-    setCopied(false);
   }, [open, client]);
 
   useEffect(() => {
@@ -96,12 +95,6 @@ export function useOAuthClientDialog({ open, onOpenChange, client, loadingClient
     } finally {
       setLoading(false);
     }
-  }
-
-  async function handleCopy() {
-    if (!created?.client_secret) return;
-    await navigator.clipboard.writeText(created.client_secret);
-    setCopied(true);
   }
 
   const uris = parseUris(redirectUrisText);
@@ -265,11 +258,8 @@ export function useOAuthClientDialog({ open, onOpenChange, client, loadingClient
         ? (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">{t('settings.developer.dialog.secretNotice')}</p>
-            <Input readOnly value={created.client_secret} className="font-mono text-xs" />
+            <CopyField value={created.client_secret} />
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={handleCopy}>
-                {copied ? '✓' : t('settings.developer.dialog.copySecret')}
-              </Button>
               <Button onClick={() => onOpenChange(false)}>{t('settings.developer.dialog.done')}</Button>
             </div>
           </div>

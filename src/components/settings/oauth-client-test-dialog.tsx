@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Spinner as DefaultSpinner, toast } from '@karasu-lab/ui';
 import { useOAuthErrorMessage } from '@/lib/i18n/use-oauth-error-message';
 import { useAuthClient } from '@/lib/auth/client';
+import { useClipboard } from '@/lib/clipboard';
 import { Button, Dialog, DialogBackdrop, DialogClose, DialogPopup, DialogPortal, DialogTitle, Input, Label } from '@karasu-lab/ui';
 import { DEVICE_CODE_GRANT_TYPE, oauthClientType, type OAuthClientSummary } from '@/lib/api/developer';
 
@@ -92,6 +93,7 @@ export function OAuthClientTestDialog({
   spinner: SpinnerComponent = DefaultSpinner,
 }: OAuthClientTestDialogProps) {
   const { config } = useAuthClient();
+  const { copy } = useClipboard();
   const t = useTranslations();
   const isDevice = oauthClientType(client) === 'device';
   const [steps, setSteps] = useState<StepState[]>(() => makeInitialSteps(isDevice));
@@ -422,7 +424,7 @@ export function OAuthClientTestDialog({
   }
 
   async function copyResult() {
-    await navigator.clipboard.writeText(resultLog);
+    await copy(resultLog);
     toast.success(t('settings.developer.test.resultCopied'));
   }
 
