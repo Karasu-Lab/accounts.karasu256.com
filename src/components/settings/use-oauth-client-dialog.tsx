@@ -44,7 +44,6 @@ export function useOAuthClientDialog({ open, onOpenChange, client, onSaved, onUp
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [resource, setResource] = useState('');
   const [clientType, setClientType] = useState<OAuthClientType>('web');
   const [publicClient, setPublicClient] = useState(false);
   const [redirectUrisText, setRedirectUrisText] = useState('');
@@ -59,7 +58,6 @@ export function useOAuthClientDialog({ open, onOpenChange, client, onSaved, onUp
     if (!open) return;
     setName(client?.client_name ?? '');
     setDescription(client?.description ?? '');
-    setResource(client?.resource ?? '');
     setClientType(client ? oauthClientType(client) : 'web');
     setPublicClient(client ? oauthClientIsPublic(client) : false);
     setRedirectUrisText(client?.redirect_uris.join('\n') ?? '');
@@ -110,10 +108,10 @@ export function useOAuthClientDialog({ open, onOpenChange, client, onSaved, onUp
         name: name.trim(),
         iconUrl,
         description: description.trim() || null,
-        resource: resource.trim() || null,
+        resource: client?.resource ?? null,
         public: clientType === 'device' ? true : publicClient,
       });
-      const result = { ...saved, client_name: name.trim(), logo_uri: iconUrl ?? undefined, icon_url: iconUrl, description: description.trim() || null, resource: resource.trim() || null, public: clientType === 'device' ? true : publicClient };
+      const result = { ...saved, client_name: name.trim(), logo_uri: iconUrl ?? undefined, icon_url: iconUrl, description: description.trim() || null, resource: client?.resource ?? null, public: clientType === 'device' ? true : publicClient };
       onSaved(result);
       if (infoSave.client_secret) setCreated({ ...result, client_secret: infoSave.client_secret });
       else if (client) onOpenChange(false);
@@ -266,13 +264,6 @@ export function useOAuthClientDialog({ open, onOpenChange, client, onSaved, onUp
                 },
               ]
             : []),
-          {
-            key: 'resource',
-            title: t('settings.developer.dialog.resource'),
-            description: resource || undefined,
-            icon: Link2,
-            edit: { value: resource, placeholder: 'https://example.com/mcp', onSave: setResource },
-          },
         ],
       },
       {
