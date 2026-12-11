@@ -10,10 +10,7 @@ const localVars: Record<string, string> = isDevelopment
   ? (JSON.parse(fs.readFileSync(path.join(process.cwd(), 'wrangler.jsonc'), 'utf-8')) as { env: { local: { vars: Record<string, string> } } }).env.local.vars
   : {};
 
-const developmentTrustedHosts: string[] = (localVars.TRUSTED_ORIGINS ?? '')
-  .split(',')
-  .filter((origin) => origin.length > 0)
-  .map((origin) => new URL(origin).hostname);
+const developmentTrustedHosts: string[] = (JSON.parse(localVars.TRUSTED_ORIGINS ?? '[]') as string[]).map((origin) => new URL(origin).hostname);
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
