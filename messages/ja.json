@@ -295,6 +295,20 @@
     "empty": "有効なセッションはありません",
     "createdAt": "作成日時",
     "current": "現在のセッション",
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux"
+    },
+    "applications": {
+      "karasulab": "Karasu Lab アプリ",
+      "edge": "Edge",
+      "firefox": "Firefox",
+      "chrome": "Chrome",
+      "safari": "Safari"
+    },
     "sources": {
       "google": "Google",
       "github": "GitHub",

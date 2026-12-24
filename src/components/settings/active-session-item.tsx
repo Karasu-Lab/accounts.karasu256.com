@@ -46,7 +46,12 @@ export function ActiveSessionItem({ session, current, revoking, onRevoke }: Acti
   const t = useTranslations();
   const { name, icon, iconBackgroundColor } = useSessionProvider(session);
 
-  const parts = [`${t('activeSessions.createdAt')}: ${new Date(session.createdAt).toLocaleString()}`];
+  const { platform, application } = session.client;
+  const parts = [
+    ...(platform ? [t(`activeSessions.platforms.${platform}`)] : []),
+    ...(application ? [t(`activeSessions.applications.${application}`)] : []),
+    `${t('activeSessions.createdAt')}: ${new Date(session.createdAt).toLocaleString()}`,
+  ];
   if (session.ipAddress) parts.push(session.ipAddress);
   if (current) parts.push(t('activeSessions.current'));
 

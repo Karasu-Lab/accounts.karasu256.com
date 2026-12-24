@@ -295,6 +295,20 @@
     "empty": "No active sessions",
     "createdAt": "Created on",
     "current": "Current session",
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux"
+    },
+    "applications": {
+      "karasulab": "Karasu Lab app",
+      "edge": "Edge",
+      "firefox": "Firefox",
+      "chrome": "Chrome",
+      "safari": "Safari"
+    },
     "sources": {
       "google": "Google",
       "github": "GitHub",

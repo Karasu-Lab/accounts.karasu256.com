@@ -36,6 +36,10 @@ export const activeSessionSchema = z.object({
   userId: z.string(),
   ipAddress: z.string().nullable(),
   userAgent: z.string().nullable(),
+  client: z.object({
+    platform: z.enum(['android', 'ios', 'windows', 'macos', 'linux']).nullable(),
+    application: z.enum(['karasulab', 'edge', 'firefox', 'chrome', 'safari']).nullable(),
+  }),
   createdAt: z.string(),
   updatedAt: z.string(),
   expiresAt: z.string(),
