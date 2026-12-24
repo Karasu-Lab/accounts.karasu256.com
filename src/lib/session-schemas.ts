@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import type { ActiveSession } from '@karasu-lab/types/shared';
 
 const sessionSourceSchema = z.string().min(1);
 
@@ -47,6 +46,6 @@ export const activeSessionSchema = z.object({
   current: z.boolean(),
 });
 
-export type ActiveSessionListItem = Omit<ActiveSession, 'source' | 'current'> & {
+export type ActiveSessionListItem = Omit<z.infer<typeof activeSessionSchema>, 'source' | 'current'> & {
   source: SessionSourceInfo | null;
 };
