@@ -295,6 +295,13 @@
     "empty": "暂无活跃会话",
     "createdAt": "创建日期",
     "current": "当前会话",
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux"
+    },
     "sources": {
       "google": "Google",
       "github": "GitHub",

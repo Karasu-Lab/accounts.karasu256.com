@@ -295,6 +295,13 @@
     "empty": "有効なセッションはありません",
     "createdAt": "作成日時",
     "current": "現在のセッション",
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux"
+    },
     "sources": {
       "google": "Google",
       "github": "GitHub",

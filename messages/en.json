@@ -295,6 +295,13 @@
     "empty": "No active sessions",
     "createdAt": "Created on",
     "current": "Current session",
+    "platforms": {
+      "android": "Android",
+      "ios": "iOS",
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux"
+    },
     "sources": {
       "google": "Google",
       "github": "GitHub",

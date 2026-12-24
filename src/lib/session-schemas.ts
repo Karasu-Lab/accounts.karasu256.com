@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import type { ActiveSession } from '@karasu-lab/types/shared';
 
 const sessionSourceSchema = z.string().min(1);
 
@@ -36,6 +35,10 @@ export const activeSessionSchema = z.object({
   userId: z.string(),
   ipAddress: z.string().nullable(),
   userAgent: z.string().nullable(),
+  client: z.object({
+    platform: z.enum(['android', 'ios', 'windows', 'macos', 'linux']).nullable(),
+    application: z.enum(['karasulab', 'edge', 'firefox', 'chrome', 'safari']).nullable(),
+  }),
   createdAt: z.string(),
   updatedAt: z.string(),
   expiresAt: z.string(),
@@ -43,6 +46,6 @@ export const activeSessionSchema = z.object({
   current: z.boolean(),
 });
 
-export type ActiveSessionListItem = Omit<ActiveSession, 'source' | 'current'> & {
+export type ActiveSessionListItem = Omit<z.infer<typeof activeSessionSchema>, 'source' | 'current'> & {
   source: SessionSourceInfo | null;
 };
